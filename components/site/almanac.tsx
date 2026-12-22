@@ -130,14 +130,45 @@ function InkMask({ id, href, x = 0, y = 0, width, height }: { id: string; href: 
   );
 }
 
-/** Polished brass, lit from the upper left: the cases of both instruments. */
-function BrassGradient({ id }: { id: string }) {
+/** The engraver's lines on the brass of both instruments, lit from the upper left like the metal under them (.watch-brass, .moon-brass). */
+function EngravedGradient({ id }: { id: string }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor="var(--brass-hi)" />
-      <stop offset="0.55" stopColor="var(--brass-mid)" />
-      <stop offset="1" stopColor="var(--brass-lo)" />
+      <stop offset="0" stopColor="var(--engrave-hi)" />
+      <stop offset="1" stopColor="var(--engrave-lo)" />
     </linearGradient>
+  );
+}
+
+/**
+ * The domed glass over a dial (a circle of radius 50), the same on both instruments: the shadow the rim casts on the
+ * dial, a faint reflection over the upper half and a bright crescent at the upper left.
+ */
+function Glass() {
+  const rim = useSvgId('rim');
+  const sheen = useSvgId('sheen');
+  const crescent = useSvgId('crescent');
+  return (
+    <g aria-hidden="true">
+      <defs>
+        <radialGradient id={rim} gradientUnits="userSpaceOnUse" cx="52.5" cy="53.5" r="54">
+          <stop offset="0.76" stopColor="#1c1003" stopOpacity="0" />
+          <stop offset="1" stopColor="#1c1003" stopOpacity="0.5" />
+        </radialGradient>
+        <linearGradient id={sheen} x1="0.15" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stopColor="#fff" style={{ stopOpacity: 'calc(var(--dial-glint) * 0.34)' }} />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={crescent} gradientUnits="userSpaceOnUse" x1="6" y1="46" x2="60" y2="7">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#fff" style={{ stopOpacity: 'var(--dial-glint)' }} />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="50" fill={`url(#${rim})`} />
+      <path d="M3 50A47 47 0 0 1 97 50Q50 30 3 50Z" fill={`url(#${sheen})`} />
+      <path d="M5.5 45A45 45 0 0 1 60 6.2A60 60 0 0 0 5.5 45Z" fill={`url(#${crescent})`} />
+    </g>
   );
 }
 
@@ -174,73 +205,70 @@ export function Clock({ className }: { className?: string }) {
   const caseMask = useSvgId('case');
   const brass = useSvgId('brass');
   const enamel = useSvgId('enamel');
-  const glass = useSvgId('glass');
   const { width, height, cx, cy, dial } = CASE;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className={cn('aspect-[911/1312] shrink-0', className)} role="img" aria-label={label}>
-      <defs>
-        <InkMask id={caseMask} href="/ornaments/watch-case.webp" width={width} height={height} />
-        <BrassGradient id={brass} />
-        <radialGradient id={enamel} cx="0.5" cy="0.45" r="0.55">
-          <stop offset="0.6" stopColor="var(--dial-face)" />
-          <stop offset="1" stopColor="var(--dial-face-edge)" />
-        </radialGradient>
-        {/* The light on the watch glass, top left. */}
-        <radialGradient id={glass} cx="0.3" cy="0.22" r="0.5">
-          <stop offset="0" style={{ stopColor: '#fff', stopOpacity: 'var(--dial-glint)' }} />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx={cx} cy={cy} r={dial + 4} fill={`url(#${enamel})`} />
-      <svg x={cx - dial} y={cy - dial} width={dial * 2} height={dial * 2} viewBox="0 0 100 100" overflow="visible">
-        {/* The minute track between two fine rules, with a heavier mark every five minutes. */}
-        <g stroke="var(--dial-ink)" fill="none">
-          <circle cx="50" cy="50" r="46.6" strokeWidth="0.45" />
-          <circle cx="50" cy="50" r="42.4" strokeWidth="0.35" />
-          {Array.from({ length: 60 }, (_, i) => (
-            <line
-              key={i}
-              x1="50"
-              y1={i % 5 === 0 ? 3.4 : 3.6}
-              x2="50"
-              y2={i % 5 === 0 ? 7.6 : 7.2}
-              strokeWidth={i % 5 === 0 ? 1.1 : 0.4}
-              transform={`rotate(${i * 6} 50 50)`}
-            />
-          ))}
-        </g>
-        {NUMERALS.map((numeral, i) => {
-          if (!numeral) return null;
-          const angle = (i * 30 * Math.PI) / 180;
-          // Rounded: Node and the browser can differ in the last digits of sin/cos, which breaks hydration.
-          return (
-            <text
-              key={numeral}
-              x={(50 + Math.sin(angle) * 32.8).toFixed(2)}
-              y={(50 - Math.cos(angle) * 32.8 + 3.4).toFixed(2)}
-              textAnchor="middle"
-              fill="var(--dial-ink)"
-              style={{ fontFamily: 'var(--font-fraunces)', fontSize: 10, fontWeight: 600, letterSpacing: -0.3 }}
-            >
-              {numeral}
-            </text>
-          );
-        })}
-        {/* The small seconds dial. */}
-        <g stroke="var(--dial-ink)" fill="none">
-          <circle cx="50" cy={SUB.cy} r={SUB.r} strokeWidth="0.35" />
-          {Array.from({ length: 12 }, (_, i) => (
-            <line key={i} x1="50" y1={SUB.cy - SUB.r} x2="50" y2={SUB.cy - SUB.r + (i % 3 === 0 ? 2 : 1.3)} strokeWidth={i % 3 === 0 ? 0.6 : 0.35} transform={`rotate(${i * 30} 50 ${SUB.cy})`} />
-          ))}
-        </g>
-        {date && <ClockHands />}
-        <circle cx="50" cy="50" r="50" fill={`url(#${glass})`} />
+    <span className={cn('relative inline-block aspect-[911/1312] shrink-0', className)}>
+      <span className="watch-brass" aria-hidden="true" />
+      <svg viewBox={`0 0 ${width} ${height}`} className="relative h-full w-full" role="img" aria-label={label}>
+        <defs>
+          <InkMask id={caseMask} href="/ornaments/watch-case.webp" width={width} height={height} />
+          <EngravedGradient id={brass} />
+          <radialGradient id={enamel} cx="0.5" cy="0.45" r="0.55">
+            <stop offset="0.6" stopColor="var(--dial-face)" />
+            <stop offset="1" stopColor="var(--dial-face-edge)" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={dial + 4} fill={`url(#${enamel})`} />
+        <svg x={cx - dial} y={cy - dial} width={dial * 2} height={dial * 2} viewBox="0 0 100 100" overflow="visible">
+          {/* The minute track between two fine rules, with a heavier mark every five minutes. */}
+          <g stroke="var(--dial-ink)" fill="none">
+            <circle cx="50" cy="50" r="46.6" strokeWidth="0.45" />
+            <circle cx="50" cy="50" r="42.4" strokeWidth="0.35" />
+            {Array.from({ length: 60 }, (_, i) => (
+              <line
+                key={i}
+                x1="50"
+                y1={i % 5 === 0 ? 3.4 : 3.6}
+                x2="50"
+                y2={i % 5 === 0 ? 7.6 : 7.2}
+                strokeWidth={i % 5 === 0 ? 1.1 : 0.4}
+                transform={`rotate(${i * 6} 50 50)`}
+              />
+            ))}
+          </g>
+          {NUMERALS.map((numeral, i) => {
+            if (!numeral) return null;
+            const angle = (i * 30 * Math.PI) / 180;
+            // Rounded: Node and the browser can differ in the last digits of sin/cos, which breaks hydration.
+            return (
+              <text
+                key={numeral}
+                x={(50 + Math.sin(angle) * 32.8).toFixed(2)}
+                y={(50 - Math.cos(angle) * 32.8 + 3.4).toFixed(2)}
+                textAnchor="middle"
+                fill="var(--dial-ink)"
+                style={{ fontFamily: 'var(--font-fraunces)', fontSize: 10, fontWeight: 600, letterSpacing: -0.3 }}
+              >
+                {numeral}
+              </text>
+            );
+          })}
+          {/* The small seconds dial. */}
+          <g stroke="var(--dial-ink)" fill="none">
+            <circle cx="50" cy={SUB.cy} r={SUB.r} strokeWidth="0.35" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <line key={i} x1="50" y1={SUB.cy - SUB.r} x2="50" y2={SUB.cy - SUB.r + (i % 3 === 0 ? 2 : 1.3)} strokeWidth={i % 3 === 0 ? 0.6 : 0.35} transform={`rotate(${i * 30} 50 ${SUB.cy})`} />
+            ))}
+          </g>
+          {date && <ClockHands />}
+          <Glass />
+        </svg>
+        {/* The engraved case, cut into the brass, with a brass hairline round it. */}
+        <rect width={width} height={height} fill={`url(#${brass})`} mask={`url(#${caseMask})`} />
+        <circle cx={cx} cy={cy} r="458" fill="none" stroke="var(--brass-mid)" strokeOpacity="0.55" strokeWidth="3" />
       </svg>
-      {/* The engraved case, printed in brass, with a brass hairline round it. */}
-      <rect width={width} height={height} fill={`url(#${brass})`} mask={`url(#${caseMask})`} />
-      <circle cx={cx} cy={cy} r="458" fill="none" stroke="var(--brass-mid)" strokeOpacity="0.55" strokeWidth="3" />
-    </svg>
+    </span>
   );
 }
 
@@ -253,21 +281,32 @@ function ClockHands() {
   const hours = (date.getHours() % 12) + minutes / 60;
   // Seconds since midnight: grows all day, so each tick turns the hand forwards.
   const daySeconds = date.getHours() * 3600 + date.getMinutes() * 60 + seconds;
-  return (
-    <g fill="var(--dial-hand)">
+  const hands = (
+    <>
       <g className="clock-second" style={handStyle(daySeconds * 6, SUB.cy)}>
         <path d={`M49.78 ${SUB.cy + 1.9} 49.86 ${SUB.cy - SUB.r + 0.8}h.28l.08 ${SUB.r + 1.1}Z`} />
         <circle cx="50" cy={SUB.cy} r="0.95" />
       </g>
       <g className="clock-hand" style={handStyle(hours * 30)}>
-        <BreguetHand ring={20.5} size={3.1} tip={28.5} width={2.2} />
+        <BreguetHand ring={20.5} size={2.8} tip={29} width={1.9} />
       </g>
       <g className="clock-hand" style={handStyle(minutes * 6)}>
-        <BreguetHand ring={33.5} size={2.45} tip={44} width={1.7} />
+        <BreguetHand ring={33.5} size={2.1} tip={45} width={1.4} />
       </g>
-      <circle cx="50" cy="50" r="2.5" />
-      <circle cx="50" cy="50" r="0.85" fill="var(--brass-hi)" />
-    </g>
+      <circle cx="50" cy="50" r="2.2" />
+    </>
+  );
+  return (
+    <>
+      {/* The hands stand a little above the dial: their shadow falls down and to the right. */}
+      <g transform="translate(0.9 1.3)" fill="#1c1003" opacity="0.24" style={{ '--dial-hand': '#1c1003' } as React.CSSProperties}>
+        {hands}
+      </g>
+      <g fill="var(--dial-hand)">
+        {hands}
+        <circle cx="50" cy="50" r="0.85" fill="var(--brass-hi)" />
+      </g>
+    </>
   );
 }
 
@@ -339,6 +378,7 @@ export function Moon({ className }: { className?: string }) {
   const hatch = useSvgId('hatch');
   const sky = useSvgId('sky');
   const trail = useSvgId('trail');
+  const globe = useSvgId('globe');
   const { t, fmt } = useI18n();
   // Whole hours are enough; the shape barely changes within a day.
   const age = now === null ? null : moonAge(new Date(now * 1000));
@@ -361,11 +401,17 @@ export function Moon({ className }: { className?: string }) {
   }
   return (
     <span className={cn('relative inline-block aspect-square shrink-0', className)}>
-      <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={age === null ? t.almanac.moon : fmt(t.almanac.moonTonight, { phase: moonPhaseName(age, t.almanac.phases).toLowerCase() })}>
+      <span className="moon-brass" aria-hidden="true" />
+      <svg viewBox="0 0 100 100" className="relative h-full w-full" role="img" aria-label={age === null ? t.almanac.moon : fmt(t.almanac.moonTonight, { phase: moonPhaseName(age, t.almanac.phases).toLowerCase() })}>
         <defs>
           <InkMask id={engraving} href="/ornaments/moon-engraving.webp" x={c - r} y={c - r} width={2 * r} height={2 * r} />
           <InkMask id={bezel} href="/ornaments/watch-bezel.webp" width={100} height={100} />
-          <BrassGradient id={brass} />
+          <EngravedGradient id={brass} />
+          {/* The moon is a globe: it darkens a little towards its lower right edge. */}
+          <radialGradient id={globe} cx="0.42" cy="0.4" r="0.62">
+            <stop offset="0.55" stopColor="var(--moon-shade)" stopOpacity="0" />
+            <stop offset="1" stopColor="var(--moon-shade)" stopOpacity="0.5" />
+          </radialGradient>
           <clipPath id={sky}>
             <circle cx={c} cy={c} r={BEZEL.inner} />
           </clipPath>
@@ -410,8 +456,12 @@ export function Moon({ className }: { className?: string }) {
         {/* The moon: its lit face, Mellan's engraving printed on it, and tonight's shadow. */}
         <circle cx={c} cy={c} r={r} fill="var(--moon-lit)" />
         <rect x={c - r} y={c - r} width={2 * r} height={2 * r} fill="var(--moon-ink)" mask={`url(#${engraving})`} />
+        <circle cx={c} cy={c} r={r} fill={`url(#${globe})`} />
         {shade}
         <circle cx={c} cy={c} r={r} fill="none" stroke="var(--almanac-line)" strokeWidth="0.4" />
+        <svg x={c - BEZEL.inner} y={c - BEZEL.inner} width={2 * BEZEL.inner} height={2 * BEZEL.inner} viewBox="0 0 100 100">
+          <Glass />
+        </svg>
         {/* The engraved brass bezel, the same as the watch's, with a brass hairline round it. */}
         <rect width="100" height="100" fill={`url(#${brass})`} mask={`url(#${bezel})`} />
         <circle cx={c} cy={c} r={BEZEL.outer + 0.35} fill="none" stroke="var(--brass-mid)" strokeOpacity="0.55" strokeWidth="0.33" />
