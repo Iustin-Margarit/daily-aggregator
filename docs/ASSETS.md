@@ -181,6 +181,13 @@ same tile set again at 512 px; the maskable one fills the square, so phones can 
 the site's fonts (OFL) on the paper texture above, with the Spencerian flourish (CC0) and Edward
 Penfield's reader (1897, public domain), both credited above.
 
+## README pictures (`docs/readme/`)
+
+Photographs of the site's own parts, made only from artwork credited above: the nameplate in both editions
+(`nameplate-day.webp`, `nameplate-night.webp`), and the stack as eight postage stamps in the style of the
+Sections page (`stack-*.webp`: printing press, printer's fist, typewriter, quill, printing office, airship,
+telegraph key, newsboy). The product names belong to their owners; no logos are used.
+
 ## Drawn for this project
 
 The watch's enamel dial, numerals and Breguet hands, the almanac's degree ring and the moon's shadow, the shooting star, the perforated stamp edges, the candlelight
