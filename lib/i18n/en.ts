@@ -15,7 +15,7 @@ const en = {
   meta: {
     titleDefault: 'your own morning paper',
     description:
-      'A personal newspaper in the style of a Victorian broadsheet: headlines from over 50 publishers, printed section by section. Free to read, no account needed.',
+      'A personal newspaper in the style of a Victorian broadsheet: headlines from dozens of newspapers, printed section by section. Free to read, no account needed.',
     frontPage: 'Front page',
     saved: 'Saved stories',
     sections: 'Sections',
@@ -89,6 +89,45 @@ const en = {
     /** The thought of the day in quotation marks. */
     quoted: '“{text}”',
     woodcutFor: 'A woodcut for {month}',
+    /** A Victorian word a day; the meanings follow J. Redding Ware (1909), the examples are the paper's own. */
+    passingEnglish: {
+      title: 'Passing English: a Victorian word',
+      another: 'Another word',
+      source: 'From J. Redding Ware’s Passing English of the Victorian Era, 1909',
+      words: [
+        { word: 'Afternoonified', meaning: 'Smart; dressed well enough for an afternoon call.', example: 'That hat is not nearly afternoonified enough for my aunt.' },
+        { word: 'Bang up to the elephant', meaning: 'Perfect and complete in every way.', example: 'The new omnibus is bang up to the elephant.' },
+        { word: 'Got the morbs', meaning: 'Low in spirits, but only for a while.', example: 'Leave him be until tea; he has got the morbs.' },
+        { word: 'Gigglemug', meaning: 'A face that is always smiling.', example: 'Who could stay cross with a gigglemug like yours?' },
+        { word: 'Nanty narking', meaning: 'Great fun.', example: 'We had a nanty narking time at the fair.' },
+        { word: 'Rain-napper', meaning: 'An umbrella, because it catches the rain.', example: 'Take your rain-napper; the sky looks doubtful.' },
+        { word: 'Skilamalink', meaning: 'Secret, shady or doubtful.', example: 'There is something skilamalink about that parcel.' },
+        { word: 'Enthuzimuzzy', meaning: 'A teasing word for enthusiasm.', example: 'She talks of her bicycle with real enthuzimuzzy.' },
+        { word: 'Mind the grease', meaning: 'Let me pass, please.', example: 'Mind the grease, sir, I have a train to catch!' },
+        { word: 'Podsnappery', meaning: 'A firm refusal to notice anything unpleasant.', example: 'To call that a light shower is pure podsnappery.' },
+        { word: 'Take the egg', meaning: 'To win.', example: 'Our street took the egg in the tug-of-war.' },
+        { word: 'Umble-cum-stumble', meaning: 'Thoroughly understood.', example: 'Home by nine. Umble-cum-stumble?' },
+        { word: 'Chuckaboo', meaning: 'A favourite friend.', example: 'Come in, my old chuckaboo, and sit by the fire.' },
+        { word: 'Bricky', meaning: 'Brave and fearless.', example: 'It was bricky of her to speak up.' },
+        { word: 'Whooperups', meaning: 'Singers who are noisy rather than good.', example: 'The whooperups are at it again next door.' },
+        { word: 'Fifteen puzzle', meaning: 'Complete confusion.', example: 'My desk this morning is a perfect fifteen puzzle.' },
+        { word: 'Poked up', meaning: 'Embarrassed or put out.', example: 'He was quite poked up when his hat blew off.' },
+        { word: 'Shake a flannin', meaning: 'To have a fight.', example: 'The two cats meant to shake a flannin over a herring.' },
+        { word: 'Cop a mouse', meaning: 'To get a black eye.', example: 'Mind that door, or you will cop a mouse.' },
+        { word: 'Parish pick-axe', meaning: 'A prominent nose.', example: 'You could tell him in any crowd by his parish pick-axe.' },
+        { word: 'Don’t sell me a dog', meaning: 'Do not deceive me.', example: 'Is it truly free? Don’t sell me a dog!' },
+        { word: 'Make a stuffed bird laugh', meaning: 'To be absolutely preposterous.', example: 'His excuse would make a stuffed bird laugh.' },
+        { word: 'Nose-bagger', meaning: 'A day visitor to the seaside who brings lunch from home.', example: 'The pier was full of nose-baggers by noon.' },
+        { word: 'Collie shangles', meaning: 'Quarrels; a word Queen Victoria brought from the Highlands.', example: 'No collie shangles at the table, if you please.' },
+        { word: 'Meater', meaning: 'A coward.', example: 'Only a meater would run from a goose.' },
+        { word: 'Suggestionize', meaning: 'To prompt someone.', example: 'She had to suggestionize him twice before he remembered.' },
+        { word: 'Door-knocker', meaning: 'A ring-shaped beard under the chin.', example: 'Grandfather would never part with his door-knocker.' },
+        { word: 'Sauce-box', meaning: 'The mouth.', example: 'Close your sauce-box and listen a moment.' },
+        { word: 'Dimber-damber', meaning: 'Smart, active and quick.', example: 'We need a dimber-damber lad to run the message.' },
+        { word: 'Efficient effrontery', meaning: 'Clever boldness.', example: 'He got the best seat by efficient effrontery.' },
+        { word: 'Born a bit tired', meaning: 'A kind excuse for a lazy person.', example: 'He is not idle; he was born a bit tired.' },
+      ],
+    },
     months: [
       { name: 'January', note: 'Sleigh bells on the high road and a fresh year to read.' },
       { name: 'February', note: 'Short days, long letters and the first sign of spring.' },
@@ -154,7 +193,7 @@ const en = {
     play: 'Play',
     pause: 'Pause',
     playTitle: 'Let the town move again',
-    pauseTitle: 'Stop everything that moves: the people, the cab, the smoke and the sky',
+    pauseTitle: 'Stop everything that moves: the people, the traffic, the train and the sky',
     motionSr: ' the moving pictures',
     stop: 'Stop sound',
     stopTitle: 'The Victorian street sound is playing: click to stop it',
@@ -193,7 +232,7 @@ const en = {
     },
     kicker: 'Free, and no account needed',
     title: 'Your own morning paper',
-    intro: '{count}+ newspapers, printed as one. Read them section by section, like a real paper, with none of the noise.',
+    intro: '{count} newspapers, printed as one. Read them section by section, like a real paper, with none of the noise.',
     choose: 'Browse the sections',
     /** {account} is a link worded by `account`. */
     guestNote: 'Read, search and save stories without signing up; they stay in this browser. {account} keeps them on every device.',
@@ -257,6 +296,8 @@ const en = {
     searchTitle: 'Search the paper',
     searchPrompt: 'Type a word or two, then press Search.',
     searchButton: 'Search',
+    /** Above a few headlines on the search page, before anything is searched. */
+    searchLatest: 'Latest headlines',
     /** Under the ribbon of a list filtered by newspaper (Filter > Apply). */
     filteredBy: 'Only from {list}.',
     filteredMany: 'Only from {first}, {second} and {n} more.',
@@ -369,6 +410,8 @@ const en = {
     unhide: 'Unhide this story',
     hiddenTag: 'Hidden',
     mutedNote: 'Their stories will no longer appear in your paper.',
+    /** The quick-read sheet when a story could not be fetched. */
+    loadFailed: 'This story could not be fetched',
     noSummary: 'The publisher did not include a summary for this story.',
     fullReport: 'Read the full report at {source}',
     summaryNote: 'You are reading a summary. The complete article, with all its reporting, is on the publisher’s website.',
@@ -386,7 +429,7 @@ const en = {
     guestNote: 'Kept on this device only. {login} to keep them on every device.',
     emptyTitle: 'You have not saved any stories yet',
     /** {save} is the button's name in bold, from `story.save`. */
-    emptyNote: 'When you see a story you want to keep, press {save} under it. It will appear here, even after it has left the front page.',
+    emptyNote: 'When you see a story you want to keep, open it and press {save}. It will appear here, even after it has left the front page.',
     goFront: 'Go to the front page',
     folders: 'Folders',
     allSaved: 'All saved',
@@ -564,7 +607,7 @@ const en = {
 
   auth: {
     benefits: [
-      { title: 'Eight sections', text: 'Stories from 50+ newspapers. Mute the papers and words you do not want.' },
+      { title: 'Eight sections', text: 'Stories from dozens of newspapers. Mute the papers and words you do not want.' },
       { title: 'On every device', text: 'Your saved stories, mutes and settings follow you.' },
       { title: 'Save for later', text: 'Keep the stories you like, sorted into folders.' },
     ],
@@ -576,7 +619,7 @@ const en = {
       description: 'One press with your Google account. New here? The same button makes your free account.',
       note: 'Your saved stories, mutes and settings then follow you to every device. Google sends us only your name and email address.',
       googleOff: 'Signing in is switched off right now. You can still read, save stories and change Settings in this browser.',
-      linkInvalid: 'That link is invalid or has expired. Please request a new one.',
+      linkInvalid: 'That sign-in has expired. Please log in again.',
       sessionExpired: 'Your session expired. Please log in again.',
       signInFailed: 'Signing in did not finish. Please try again.',
     },
@@ -584,13 +627,16 @@ const en = {
       rateLimit: 'Too many attempts. Please wait a minute and try again.',
       network: 'Could not reach the server. Check your connection and try again.',
       signupDisabled: 'New accounts cannot be created right now. Please try again later.',
-      providerDisabled: 'This way of signing in is switched off right now. Please use your email instead.',
+      providerDisabled: 'Signing in is switched off right now. You can still read and save stories in this browser.',
       unknown: 'Something went wrong. Please try again in a moment.',
     },
   },
 
   footer: {
     catLabel: 'A small black cat, looking up',
+    /** The links at the foot of every page, and the heading of the second group. */
+    index: 'Around the paper',
+    thePaper: 'The paper',
     motto: 'Read the world · Keep what matters · Read it your way',
     credits:
       'Headlines and photographs belong to their publishers; every story links to the original reporting. Pictures by Edward Penfield, Théophile Steinlen, Auguste Edouart and Wenceslaus Hollar, from the public domain; street sounds recorded by Freesound contributors (CC0).',

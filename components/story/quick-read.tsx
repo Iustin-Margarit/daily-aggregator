@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ArticleActionsBar } from '@/components/article/article-actions-bar';
 import { ArticleImage } from '@/components/articles/article-image';
+import { BylineRow } from '@/components/articles/byline';
 import { CategoryBadge } from '@/components/articles/category-badge';
 import { DropCap } from '@/components/articles/drop-cap';
 import { Ornament } from '@/components/site/ornament';
@@ -16,11 +17,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toastWasJustPressed } from '@/components/ui/toast';
 import { getCategoryStyle } from '@/lib/category-styles';
 import { formatReadingTime } from '@/lib/format';
+import { fromClipping, guestClippingBySlug, subscribeGuestClippings } from '@/lib/guest-clippings';
 import { useI18n } from '@/lib/i18n/client';
 import { safeExternalUrl } from '@/lib/redirect';
 import { FRONT_PATH, paperPath, storyPath } from '@/lib/routes';
-import { loadStoryDetail, recallStory, sheetHostActive, sheetWasPushed, storyDetail, subscribeSheet } from '@/lib/story-cache';
-import { authorName, cleanText } from '@/lib/text';
+import { loadStoryDetail, recallStory, sheetHostActive, sheetOpener, sheetWasPushed, storyDetail, subscribeSheet } from '@/lib/story-cache';
+import { siteConfig } from '@/lib/site';
+import { authorName, cleanText, paperByline } from '@/lib/text';
 import type { FeedArticle } from '@/lib/types';
 
 const ARTICLE_PREFIX = storyPath('');
@@ -126,6 +129,20 @@ function FullReportLabel({ text }: { text: string }) {
   );
 }
 
+/** The browser's title (the tab, the history) names the story while its sheet is open over a page. */
+function useStoryTitle(title: string | null) {
+  useEffect(() => {
+    if (!title) return;
+    const page = document.title;
+    const ours = `${title} · ${siteConfig.masthead}`;
+    document.title = ours;
+    return () => {
+      // Unless another page has printed its own title meanwhile.
+      if (document.title === ours) document.title = page;
+    };
+  }, [title]);
+}
+
 /** Hidden at once on Close, until the address has changed (Back takes a moment). */
 function useClosing(pathname: string) {
   const [closingAt, setClosingAt] = useState<string | null>(null);
@@ -144,6 +161,7 @@ function Sheet({
   story,
   waiting,
   missing,
+  onRetry,
   userId,
   extras,
   scrollKey,
@@ -156,6 +174,8 @@ function Sheet({
   waiting: boolean;
   /** The story is gone. */
   missing: boolean;
+  /** Asks for the story again after a failure. */
+  onRetry?: () => void;
   userId: string | null;
   extras: ReactNode;
   /** A new story in the same sheet: back to its top. */
@@ -194,6 +214,13 @@ function Sheet({
           onInteractOutside={(event) => {
             if (toastWasJustPressed(event.target)) event.preventDefault();
           }}
+          // The keyboard goes back to the headline it came from, not to the top of the page.
+          onCloseAutoFocus={(event) => {
+            const headline = sheetOpener();
+            if (!headline) return;
+            event.preventDefault();
+            headline.focus({ preventScroll: true });
+          }}
           // Phones: the whole screen, edge to edge. Wider: a framed broadsheet page in the middle (styles: .quick-read).
           className="quick-read card-paper fixed inset-0 z-50 flex flex-col"
         >
@@ -227,31 +254,20 @@ function Sheet({
                   <CategoryBadge name={story.category_name} />
                 </div>
                 <DialogPrimitive.Title className="headline mt-2 text-balance text-[1.6rem] sm:text-[2rem]">{title}</DialogPrimitive.Title>
-                <p className="byline mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  {author && (
-                    <>
-                      <span>{fmt(t.story.by, { author })}</span>
-                      <span aria-hidden="true">·</span>
-                    </>
-                  )}
+                <BylineRow className="mt-2 gap-y-0.5">
+                  {author && <>{fmt(t.story.by, { author })}</>}
                   <Link href={paperPath(story.source_name)} className="font-medium text-foreground/80 underline-offset-4 hover:underline">
-                    {story.source_name}
+                    {paperByline(story.source_name)}
                   </Link>
-                  <span aria-hidden="true">·</span>
                   <TimeAgo date={story.published_at} />
-                  {readingTime && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="whitespace-nowrap">{readingTime}</span>
-                    </>
-                  )}
-                </p>
+                  {readingTime}
+                </BylineRow>
 
                 {/* The way on to the whole story, right under the headline: in view on opening, on any screen. */}
                 {publisher && (
                   <Button asChild size="lg" className="group/read mt-4 h-auto min-h-12 w-full whitespace-normal px-5 py-2.5 text-center leading-snug">
                     <a href={publisher} target="_blank" rel="noopener noreferrer">
-                      <FullReportLabel text={fmt(t.article.fullReport, { source: story.source_name })} />
+                      <FullReportLabel text={fmt(t.article.fullReport, { source: paperByline(story.source_name) })} />
                       <span className="sr-only">{t.article.opensPublisher}</span>
                     </a>
                   </Button>
@@ -268,7 +284,7 @@ function Sheet({
 
                 <div className="mt-5">
                   {/* Hide closes the sheet: the story's place on the page shows the hidden slip. */}
-                  <ArticleActionsBar article={story} userId={userId} onHidden={onClose} />
+                  <ArticleActionsBar key={story.id} article={story} userId={userId} onHidden={onClose} />
                 </div>
 
                 {extras}
@@ -284,8 +300,13 @@ function Sheet({
               </div>
             ) : (
               <div className="py-10 text-center">
-                <DialogPrimitive.Title className="headline text-2xl">{missing ? t.article.pulled : t.common.somethingWrong}</DialogPrimitive.Title>
-                <p className="mt-2 text-muted-foreground">{missing ? t.article.pulledNote : t.common.tryAgain}</p>
+                <DialogPrimitive.Title className="headline text-2xl">{missing ? t.article.pulled : t.article.loadFailed}</DialogPrimitive.Title>
+                <p className="mx-auto mt-2 max-w-md text-balance text-muted-foreground">{missing ? t.article.pulledNote : t.common.errorNote}</p>
+                {!missing && onRetry && (
+                  <Button variant="outline" className="mt-5" onClick={onRetry}>
+                    {t.common.tryAgain}
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -320,8 +341,15 @@ export function QuickReadHost({ userId }: { userId: string | null }) {
   }, [active, slug]);
 
   const detail = entry?.status === 'done' ? entry.data : null;
-  const card = slug ? recallStory(slug) : null;
-  const story = detail?.article ?? (detail ? null : card);
+  // Without the server's copy (not here yet, or the paper forgot the story after 30 days): the card's, or the one a
+  // visitor saved in this browser. A saved story stays readable for as long as it is saved.
+  const clipping = useSyncExternalStore(
+    subscribeGuestClippings,
+    () => (slug ? guestClippingBySlug(slug) : null),
+    () => null,
+  );
+  const story = detail?.article ?? (slug ? recallStory(slug) : null) ?? (clipping ? fromClipping(clipping) : null);
+  useStoryTitle(open && story ? cleanText(story.title) : null);
 
   const onClose = () => {
     close();
@@ -338,6 +366,7 @@ export function QuickReadHost({ userId }: { userId: string | null }) {
       story={story}
       waiting={!detail && entry?.status !== 'failed'}
       missing={Boolean(detail && !detail.article)}
+      onRetry={() => slug && loadStoryDetail(slug)}
       userId={userId}
       scrollKey={slug ?? ''}
       extras={

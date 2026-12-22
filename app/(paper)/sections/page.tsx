@@ -35,8 +35,8 @@ export default async function SectionsPage() {
     <div className="container pb-8 pt-4 sm:py-10">
       <PageHeader title={w.title} description={w.description} compact />
       <ScrollDivider className="my-2 sm:my-8 max-sm:[&_.ornament-mask]:w-[7.5rem]" />
-      <nav aria-label={w.title} className="mx-auto max-w-[68rem]">
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+      <nav aria-label={w.title} className="mx-auto max-w-[78rem]">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 lg:gap-8">
           {categories.map((category, index) => {
             const style = getCategoryStyle(category.name);
             const section = sectionText(t, style.key, category.name);
@@ -53,13 +53,13 @@ export default async function SectionsPage() {
                     <span className="w-full text-left font-label text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-(--stamp-ink)">
                       {fmt(t.sections.stampNo, { n: String(index + 1).padStart(2, '0') })}
                     </span>
-                    <Engraving name={style.engraving} className="mx-auto h-16 max-w-[min(7rem,100%)]" />
+                    <Engraving name={style.engraving} className="mx-auto h-16 max-w-[min(7rem,100%)] sm:h-24 sm:max-w-[min(10rem,100%)]" />
                     <span className="w-full min-w-0 px-1">
                       {/* Sized to the stamp (11.5% of its width): "Entertainment" keeps clear of the inner rule on a
                           320px phone. If a phone's own text size makes it larger still, it breaks with a hyphen. */}
-                      <span className="headline block text-[min(1.2rem,11.5cqi)] text-(--stamp-ink) [overflow-wrap:anywhere] hyphens-auto">{section.name}</span>
+                      <span className="headline block text-[min(1.2rem,11.5cqi)] text-(--stamp-ink) sm:text-[min(1.6rem,11.5cqi)] [overflow-wrap:anywhere] hyphens-auto">{section.name}</span>
                       {/* A very narrow stamp (a 280px phone) keeps only the name: the line would break inside its words. */}
-                      <span className="mt-1 block break-words text-[0.9rem] leading-snug text-muted-foreground @max-[8.5rem]:hidden">{section.description}</span>
+                      <span className="mt-1 block text-balance break-words text-[0.9rem] sm:text-[0.98rem] leading-snug text-muted-foreground @max-[8.5rem]:hidden">{section.description}</span>
                     </span>
                     {count > 0 && <span className="byline mt-auto">{plural(w.newspapers, count)}</span>}
                   </span>

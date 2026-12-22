@@ -32,12 +32,11 @@ function MarginProof({ rows }: { rows: number }) {
 /** Saved: the title, the folder index and a column of clippings. */
 export function SavedProof() {
   return (
-    <div className="container py-8 sm:py-10" aria-busy="true">
-      <TitleProof />
-      <div className="mt-8 grid gap-7 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-0">
-        <MarginProof rows={4} />
-        <div className="space-y-5 lg:border-l lg:border-rule/40 lg:pl-9">
-          <Skeleton className="h-10 w-full sm:w-80" />
+    <div className="container min-h-[calc(100svh-4rem)] py-5 sm:py-8" aria-busy="true">
+      <Skeleton className="h-11 w-64 max-w-full sm:h-14 sm:w-80" />
+      <div className="mt-4 grid gap-4 sm:mt-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-0">
+        <MarginProof rows={3} />
+        <div className="space-y-5 lg:border-l lg:border-rule/40 lg:pl-10">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="flex gap-4 border-b border-rule/30 pb-5">
               <Skeleton className="aspect-[4/3] w-28 shrink-0 sm:w-40" />
@@ -57,7 +56,7 @@ export function SavedProof() {
 /** Sections: the title and the stamps, two to four in a row. */
 export function SectionsProof() {
   return (
-    <div className="container py-8 sm:py-10" aria-busy="true">
+    <div className="container pb-8 pt-4 sm:py-10" aria-busy="true">
       <TitleProof />
       <ScrollDivider className="mb-8 mt-8" />
       <div className="mx-auto grid max-w-[68rem] grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
@@ -69,11 +68,11 @@ export function SectionsProof() {
   );
 }
 
-/** Settings: the nameplate, the ledger's index and its entries. */
+/** Settings: the short head, the ledger's index and its entries. */
 export function LedgerProof() {
   return (
-    <div className="container pb-8 pt-10 sm:pt-14" aria-busy="true">
-      <Skeleton className="h-44 w-full sm:h-40" />
+    <div className="container pb-8 pt-6 sm:pt-9" aria-busy="true">
+      <TitleProof />
       <div className="mt-8 grid gap-7 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-0">
         <MarginProof rows={6} />
         <div className="space-y-6 lg:pl-9">

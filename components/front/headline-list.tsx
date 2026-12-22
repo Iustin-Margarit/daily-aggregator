@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArticleImage } from '@/components/articles/article-image';
+import { BylineRow } from '@/components/articles/byline';
 import { TimeAgo } from '@/components/site/time-ago';
 import { HiddenSlip } from '@/components/story/hidden-slip';
 import { StoryLink } from '@/components/story/story-link';
@@ -10,7 +11,7 @@ import { useHiddenStory } from '@/lib/hidden-stories';
 import { sectionText } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/client';
 import { paperPath } from '@/lib/routes';
-import { cleanText } from '@/lib/text';
+import { cleanText, paperByline } from '@/lib/text';
 import type { FeedArticle } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -69,21 +70,17 @@ function HeadlineItem({ article, withSection, thumbnails }: { article: FeedArtic
                 {cleanText(article.title)}
               </StoryLink>
             </h3>
-            <p className="byline mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5">
+            <BylineRow className="mt-1">
               {withSection && (
-                <>
-                  <span className="font-label text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-(--section)">
-                    {sectionText(t, style.key, article.category_name).name}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                </>
+                <span className="font-label text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-(--section)">
+                  {sectionText(t, style.key, article.category_name).name}
+                </span>
               )}
-              <Link href={paperPath(article.source_name)} className="truncate font-medium text-foreground/80 underline-offset-2 hover:underline">
-                {article.source_name}
+              <Link href={paperPath(article.source_name)} className="block truncate font-medium text-foreground/80 underline-offset-2 hover:underline">
+                {paperByline(article.source_name)}
               </Link>
-              <span aria-hidden="true">·</span>
               <TimeAgo date={article.published_at} />
-            </p>
+            </BylineRow>
           </div>
         </article>
       )}

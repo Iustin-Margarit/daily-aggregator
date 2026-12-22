@@ -469,7 +469,7 @@ function start() {
     p.nextCarriage = now + between(8, 14);
     if (buffers.birds) playBed(p, buffers.birds, birds);
     p.timer = window.setInterval(() => tick(p), 500);
-    if (paused) {
+    if (isHeld()) {
       void ctx.suspend();
     } else {
       ramp(p, VOLUME, FADE_IN);
@@ -495,6 +495,8 @@ function stop() {
 /** Turns the street sound on or off (call it from a click). */
 export function setAmbience(next: boolean) {
   if (next === on) return;
+  if (next) document.addEventListener('visibilitychange', hold);
+  else document.removeEventListener('visibilitychange', hold);
   if (next) {
     if (!start()) return;
   } else {
@@ -504,20 +506,28 @@ export function setAmbience(next: boolean) {
   emit();
 }
 
+/** Silent for now, though switched on: the banner is paused, or the tab is out of sight (another tab, a locked phone). */
+const isHeld = () => paused || document.hidden;
+
 /** Follows the banner's Pause button: a short fade, then the street holds its breath. */
 export function setAmbiencePaused(next: boolean) {
   if (next === paused) return;
   paused = next;
   emit();
+  hold();
+}
+
+/** Fades the street out and rests the audio while it is held, and back in after. Phones that cut the sound (a call) get it back here too. */
+function hold() {
   const p = player;
-  if (!p || !p.buffers) return; // still loading: start() looks at `paused`
+  if (!p || !p.buffers) return; // still loading: start() looks at isHeld()
   window.clearTimeout(p.suspendTimer);
-  if (next) {
+  if (isHeld()) {
     ramp(p, 0, PAUSE_FADE);
     p.suspendTimer = window.setTimeout(() => void p.ctx.suspend(), PAUSE_FADE * 1000 + 50);
   } else {
     void p.ctx.resume().then(() => {
-      if (player === p && !paused) ramp(p, VOLUME, 0.8);
+      if (player === p && !isHeld()) ramp(p, VOLUME, 0.8);
     });
   }
 }

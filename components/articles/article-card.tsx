@@ -3,6 +3,7 @@
 import { memo } from 'react';
 import Link from 'next/link';
 import { ArticleImage, GRID_SIZES } from '@/components/articles/article-image';
+import { BylineRow } from '@/components/articles/byline';
 import { CategoryBadge } from '@/components/articles/category-badge';
 import { DropCap } from '@/components/articles/drop-cap';
 import { ActionDivider, ReadOnLink, SaveButton, ShareButton } from '@/components/articles/story-actions';
@@ -11,14 +12,16 @@ import { useArticleActions } from '@/components/articles/use-article-actions';
 import { Ornament } from '@/components/site/ornament';
 import { TimeAgo } from '@/components/site/time-ago';
 import { HiddenSlip } from '@/components/story/hidden-slip';
+import { SheetLink } from '@/components/story/sheet-link';
 import { StoryLink } from '@/components/story/story-link';
 import { getCategoryStyle } from '@/lib/category-styles';
 import { useHiddenStory } from '@/lib/hidden-stories';
 import { formatReadingTime } from '@/lib/format';
+import { sectionText } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/client';
 import { paperPath } from '@/lib/routes';
-import { authorName, cleanText } from '@/lib/text';
-import type { FeedArticle } from '@/lib/types';
+import { authorName, cleanText, paperByline } from '@/lib/text';
+import type { AlsoReported, FeedArticle } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 /** The grid's picture: a small thumbnail in a phone's story row, the column's width from 640px. */
@@ -33,7 +36,32 @@ type ArticleCardProps = {
   variant?: StoryVariant;
   /** The lead on the front page itself: franked with the red Top story seal. */
   topStory?: boolean;
+  /** The same news from other papers, named under the top story. */
+  alsoReported?: AlsoReported[];
 };
+
+/**
+ * The other papers under the top story's summary: the paper's name and its own headline, each opening in the sheet. Phones
+ * print only the names, on a line or two.
+ */
+function OtherPapers({ stories }: { stories: AlsoReported[] }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-4 border-t border-rule/40 pt-3 sm:mt-5 xl:mt-4">
+      <h3 className="kicker">{t.article.alsoReported}</h3>
+      <ul className="mt-1.5 flex flex-wrap gap-x-4 sm:block sm:divide-y sm:divide-rule/30">
+        {stories.map((story) => (
+          <li key={story.id}>
+            <SheetLink slug={story.slug} className="group/also inline-flex min-h-10 items-center sm:block sm:py-2">
+              <span className="byline font-semibold text-foreground/85 underline decoration-(--ink-gold)/60 underline-offset-4 sm:no-underline">{paperByline(story.source_name)}</span>
+              <span className="hidden font-display text-[1rem] font-medium leading-snug decoration-1 underline-offset-2 group-hover/also:underline sm:line-clamp-2">{cleanText(story.title)}</span>
+            </SheetLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /**
  * Save and Share, printed in the open like a line of type, and "Read on
@@ -53,36 +81,51 @@ function StoryActions({ article, userId, className }: { article: FeedArticle; us
         <SaveButton saved={saved} disabled={busy} onToggle={toggleSave} className="pl-0" />
         <ActionDivider />
         <ShareButton onShare={share} />
-        <ReadOnLink url={article.url} source={article.source_name} className="basis-full @[34rem]:ml-2 @[34rem]:basis-auto" />
+        <ReadOnLink url={article.url} source={paperByline(article.source_name)} className="basis-full @[34rem]:ml-2 @[34rem]:basis-auto" />
       </div>
     </div>
   );
 }
 
-function Byline({ article, withAuthor = false, className }: { article: FeedArticle; withAuthor?: boolean; className?: string }) {
+/**
+ * The line under a lead story: "Read dispatch", Save, Share and Read on. Phones: like the story rows, they wait in the
+ * quick-read sheet, so the next headlines come sooner.
+ */
+function LeadActions({ article, userId }: { article: FeedArticle; userId: string | null }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-5 hidden flex-wrap items-center justify-between gap-3 border-t-[3px] border-double border-rule/40 pt-3 sm:flex">
+      <StoryLink
+        article={article}
+        className="group/read inline-flex items-center gap-2.5 font-display text-[1.05rem] font-semibold text-(--brass-ink) hover:text-foreground"
+      >
+        {t.story.readDispatch}
+        <Ornament name="fist" className="fist-poke h-[1rem] [--ornament-ink:currentColor]" />
+      </StoryLink>
+      {/* Fills the rest of the line beside "Read dispatch", or takes a line of its own when that is too narrow. */}
+      <StoryActions article={article} userId={userId} className="min-w-[min(17rem,100%)] flex-1" />
+    </div>
+  );
+}
+
+function Byline({ article, withAuthor = false, withSection = false, className }: { article: FeedArticle; withAuthor?: boolean; withSection?: boolean; className?: string }) {
   const { t, fmt } = useI18n();
   const author = withAuthor ? authorName(article.author) : null;
   const readingTime = formatReadingTime(article.reading_minutes);
   return (
-    <p className={cn('byline flex min-w-0 flex-wrap items-center gap-x-1.5', className)}>
-      {author && (
-        <>
-          <span className="truncate">{fmt(t.story.by, { author })}</span>
-          <span aria-hidden="true">·</span>
-        </>
+    <BylineRow className={className}>
+      {withSection && (
+        <span className="font-label text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-(--section)">
+          {sectionText(t, getCategoryStyle(article.category_name).key, article.category_name).name}
+        </span>
       )}
-      <Link href={paperPath(article.source_name)} className="truncate font-medium text-foreground/80 underline-offset-2 hover:underline">
-        {article.source_name}
+      {author && <span className="block truncate">{fmt(t.story.by, { author })}</span>}
+      <Link href={paperPath(article.source_name)} className="block truncate font-medium text-foreground/80 underline-offset-2 hover:underline">
+        {paperByline(article.source_name)}
       </Link>
-      <span aria-hidden="true">·</span>
       <TimeAgo date={article.published_at} />
-      {readingTime && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span className="whitespace-nowrap">{readingTime}</span>
-        </>
-      )}
-    </p>
+      {readingTime}
+    </BylineRow>
   );
 }
 
@@ -90,11 +133,10 @@ function Byline({ article, withAuthor = false, className }: { article: FeedArtic
  * One story, printed straight on the page (the grid around it draws the
  * column rules). Photographs sit in a dark photo plate (.photo-plate).
  */
-function ArticleCardImpl({ article, userId, eagerImage, variant = 'standard', topStory = false }: ArticleCardProps) {
+function ArticleCardImpl({ article, userId, eagerImage, variant = 'standard', topStory = false, alsoReported = [] }: ArticleCardProps) {
   const title = cleanText(article.title);
   const summary = cleanText(article.summary);
   const section = getCategoryStyle(article.category_name).key ?? undefined;
-  const { t } = useI18n();
   // Hidden from the sheet just now: a slip in its place (Undo, ×), or nothing once the slip is folded away.
   const hidden = useHiddenStory(article.id);
   if (hidden === 'dismissed') return null;
@@ -103,15 +145,14 @@ function ArticleCardImpl({ article, userId, eagerImage, variant = 'standard', to
   if (variant === 'lead') {
     return (
       <article className="flex w-full flex-col" data-section={section}>
-        {/* The headline above the photograph, as broadsheets print it, so the news is the first thing on screen. */}
-        <div className="pb-4">
-          <CategoryBadge name={article.category_name} />
-          <h2 className="headline mt-2.5 text-[1.7rem] sm:mt-3 sm:text-[2.5rem] lg:text-[2.85rem]">
+        {/* The headline above everything else, as broadsheets print it, so the news is the first thing on screen (its section is in the byline). */}
+        <div className="pb-3 sm:pb-4">
+          <h2 className="headline text-[1.7rem] sm:text-[2.5rem] lg:text-[2.85rem]">
             <StoryLink article={article} className="decoration-2 underline-offset-4 hover:underline">
               {title}
             </StoryLink>
           </h2>
-          <Byline article={article} withAuthor className="mt-2 sm:mt-3" />
+          <Byline article={article} withAuthor withSection className="mt-2 sm:mt-2.5" />
         </div>
         {/*
          * The photograph and the opening of the story read together: from 1280px side by side (the summary in a column
@@ -133,23 +174,15 @@ function ArticleCardImpl({ article, userId, eagerImage, variant = 'standard', to
                 className="aspect-video max-h-[clamp(12rem,42svh,27rem)] w-full object-[50%_30%] xl:aspect-[3/2]"
               />
             </StoryLink>
-            {topStory && <TopStoryStamp className="absolute right-3 top-3 z-10 h-20 w-20 rotate-12 drop-shadow-[0_2px_3px_rgb(0_0_0/0.45)] sm:right-5 sm:top-5 sm:h-24 sm:w-24" />}
+            {topStory && <TopStoryStamp className="absolute right-3 top-3 z-10 h-20 w-20 rotate-12 drop-shadow-[0_2px_3px_rgb(0_0_0/0.45)] sm:right-4 sm:top-4 sm:h-24 sm:w-24" />}
           </figure>
-          {/* Beside the photo (from 1280px) the column is too narrow to justify without wide gaps: ragged there. */}
-          {summary && <DropCap text={summary} className="news-text mt-4 text-[1.08rem] leading-relaxed text-foreground/90 sm:mt-5 xl:mt-0 xl:text-left!" />}
+          <div className="min-w-0">
+            {/* Beside the photo (from 1280px) the column is too narrow to justify without wide gaps: ragged there. */}
+            {summary && <DropCap text={summary} className="news-text mt-4 text-[1.08rem] leading-relaxed text-foreground/90 sm:mt-5 xl:mt-0 xl:text-left!" />}
+            {alsoReported.length > 0 && <OtherPapers stories={alsoReported.slice(0, 2)} />}
+          </div>
         </div>
-        {/* Phones: like the story rows, Save and Share wait in the quick-read sheet, so the next headlines come sooner. */}
-        <div className="mt-5 hidden flex-wrap items-center justify-between gap-3 border-t-[3px] border-double border-rule/40 pt-3 sm:flex">
-          <StoryLink
-            article={article}
-            className="group/read inline-flex items-center gap-2.5 font-display text-[1.05rem] font-semibold text-(--brass-ink) hover:text-foreground"
-          >
-            {t.story.readDispatch}
-            <Ornament name="fist" className="fist-poke h-[1rem] [--ornament-ink:currentColor]" />
-          </StoryLink>
-          {/* Fills the rest of the line beside "Read dispatch", or takes a line of its own when that is too narrow. */}
-          <StoryActions article={article} userId={userId} className="min-w-[min(17rem,100%)] flex-1" />
-        </div>
+        <LeadActions article={article} userId={userId} />
       </article>
     );
   }
@@ -159,7 +192,7 @@ function ArticleCardImpl({ article, userId, eagerImage, variant = 'standard', to
     return (
       // Phones: a row like the lists (the picture small on the left); from 640px the picture across the column.
       <article className="flex w-full gap-3.5 sm:flex-col sm:gap-0" data-section={section}>
-        <StoryLink article={article} tabIndex={-1} aria-hidden="true" className="photo-plate w-[38%] max-w-[10rem] shrink-0 self-start sm:w-auto sm:max-w-none">
+        <StoryLink article={article} tabIndex={-1} aria-hidden="true" className="photo-plate w-[38%] max-w-[10rem] shrink-0 self-start sm:w-auto sm:max-w-none sm:self-auto">
           <ArticleImage
             src={article.image_url}
             alt=""

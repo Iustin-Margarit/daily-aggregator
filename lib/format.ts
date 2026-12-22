@@ -1,10 +1,10 @@
-import { fmt, i18n } from '@/lib/i18n';
+import { fmt, i18n, LANG_TAG } from '@/lib/i18n';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** "just now", "5m ago", "3h ago", "2d ago", then a short date ("Nov 3"). */
+/** "just now", "5m ago", "3h ago", "2d ago", then a short date ("3 Nov"). */
 export function formatRelativeTime(date: string | Date, now: number = Date.now()): string {
   const time = typeof date === 'string' ? Date.parse(date) : date.getTime();
   if (Number.isNaN(time)) return '';
@@ -18,18 +18,18 @@ export function formatRelativeTime(date: string | Date, now: number = Date.now()
 
   const value = new Date(time);
   const sameYear = value.getFullYear() === new Date(now).getFullYear();
-  return value.toLocaleDateString('en-US', {
+  return value.toLocaleDateString(LANG_TAG, {
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
   });
 }
 
-/** "November 12, 2026 at 3:04 PM". */
+/** "12 November 2026 at 15:04". */
 export function formatDateTime(date: string | Date): string {
   const value = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(value.getTime())) return '';
-  return value.toLocaleString('en-US', {
+  return value.toLocaleString(LANG_TAG, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -41,7 +41,7 @@ export function formatDateTime(date: string | Date): string {
 export function formatDate(date: string | Date): string {
   const value = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(value.getTime())) return '';
-  return value.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return value.toLocaleDateString(LANG_TAG, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 export function formatDuration(ms: number | null | undefined): string {

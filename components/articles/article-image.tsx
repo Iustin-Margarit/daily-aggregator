@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- remote images from arbitrary news CDNs */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Engraving } from '@/components/site/engraving';
 import { getCategoryStyle } from '@/lib/category-styles';
 import { imageSrcSet, sizedImageUrl } from '@/lib/images';
@@ -25,13 +25,31 @@ type ArticleImageProps = {
 /**
  * Article image that requests a right-sized version from the publisher's CDN,
  * retries the original URL if that fails, and finally shows a placeholder.
+ * While it loads, the section's engraving shows faintly in the frame (styles: .news-photo).
  */
 export function ArticleImage({ src, alt, category, width = 800, sizes, className, eager = false }: ArticleImageProps) {
   const sized = sizedImageUrl(src, width);
   // Only for the resized attempt: when the CDN fails, the original is tried on its own.
   const srcSet = sizes ? imageSrcSet(src, width) : undefined;
-  const [attempt, setAttempt] = useState<'sized' | 'original' | 'failed'>('sized');
+  // Kept with the photo it is about: in the quick-read sheet the next story's photo starts afresh.
+  const [progress, setProgress] = useState<{ src: string | null; attempt: 'sized' | 'original' | 'failed' }>({ src, attempt: 'sized' });
+  const attempt = progress.src === src ? progress.attempt : 'sized';
   const style = getCategoryStyle(category);
+
+  const failed = useCallback(
+    () => setProgress({ src, attempt: attempt === 'sized' && sized !== src ? 'original' : 'failed' }),
+    [src, sized, attempt],
+  );
+  // A photo printed by the server can fail (or arrive) before React listens to it: then neither event below is ever
+  // heard, and the frame stayed empty. Asked once, when React takes the picture over.
+  const settle = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img?.complete || !img.currentSrc) return;
+      if (img.naturalWidth === 0) failed();
+      else img.dataset.printed = '';
+    },
+    [failed],
+  );
 
   const current = attempt === 'sized' ? sized : attempt === 'original' ? src : null;
 
@@ -47,6 +65,7 @@ export function ArticleImage({ src, alt, category, width = 800, sizes, className
   return (
     <img
       key={current}
+      ref={settle}
       src={current}
       srcSet={attempt === 'sized' ? srcSet : undefined}
       sizes={attempt === 'sized' && srcSet ? sizes : undefined}
@@ -54,8 +73,13 @@ export function ArticleImage({ src, alt, category, width = 800, sizes, className
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setAttempt((a) => (a === 'sized' && sized !== src ? 'original' : 'failed'))}
-      className={cn('bg-muted object-cover', className)}
+      // Set on the element itself, not in state: fifty photos arriving must not print fifty cards again.
+      onLoad={(event) => {
+        event.currentTarget.dataset.printed = '';
+      }}
+      onError={failed}
+      style={{ '--photo-cut': `url(/engravings/${style.engraving}.webp)` } as React.CSSProperties}
+      className={cn('news-photo object-cover', className)}
     />
   );
 }

@@ -9,7 +9,7 @@ import { getArticle } from '@/lib/data/article';
 import { sectionText } from '@/lib/i18n';
 import { getI18n } from '@/lib/i18n/server';
 import { getSessionUser } from '@/lib/supabase/server';
-import { cleanText, truncate } from '@/lib/text';
+import { cleanText, paperByline, truncate } from '@/lib/text';
 
 // The front page underneath may start a background refresh with after().
 export const maxDuration = 60;
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!article) notFound();
   const title = cleanText(article.title);
   const section = sectionText(t, getCategoryStyle(article.category_name).key, article.category_name).name;
-  const description = truncate(cleanText(article.summary), 180) || fmt(t.meta.articleFallback, { section, source: article.source_name });
+  const description = truncate(cleanText(article.summary), 180) || fmt(t.meta.articleFallback, { section, source: paperByline(article.source_name) });
   return {
     title,
     description,

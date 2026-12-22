@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 import { Engraving, type EngravingName } from '@/components/site/engraving';
 import { Ornament } from '@/components/site/ornament';
 import { useI18n } from '@/lib/i18n/client';
@@ -72,13 +72,13 @@ export function AlmanacTile({
 }) {
   if (layout === 'ear') {
     return (
-      <div className={cn('flex flex-col items-center justify-center gap-1 px-3 py-1.5 text-center', className)}>
+      <div className={cn('flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-center', className)}>
         <p className="section-head w-full whitespace-nowrap font-label text-[0.68rem] tracking-[0.18em] text-muted-foreground">{label}</p>
         {/* Both instruments stand on the same line in the same box, so the lines under them stay level across the masthead. */}
-        <div className="flex h-[8.25rem] items-end justify-center">{picture}</div>
+        <div className="flex h-[6.6rem] items-end justify-center">{picture}</div>
         <div className="leading-tight">
           <p className="font-display text-[1.08rem] font-semibold">{value}</p>
-          <p className="mt-0.5 font-label text-[0.8rem] text-muted-foreground">{note}</p>
+          <p className="font-label text-[0.8rem] text-muted-foreground">{note}</p>
         </div>
       </div>
     );
@@ -491,11 +491,55 @@ export function MonthAlmanac({ className, wide = false }: { className?: string; 
       <div className={wide ? 'px-6 pb-8 text-center md:py-8 md:pl-2 md:pr-10' : 'px-5 pb-6 pt-3 text-center'}>
         <p className="label text-muted-foreground">{t.almanac.title}</p>
         <h2 className={cn('mt-1 font-display font-semibold italic', wide ? 'text-[2rem]' : 'text-2xl')}>{name}</h2>
-        <p className="mt-1 text-[0.95rem] italic text-muted-foreground">{note}</p>
+        <p className="mt-1 text-balance text-[0.95rem] italic text-muted-foreground">{note}</p>
         <div className="ornament mx-auto my-4 w-3/4" />
         <p className="label text-muted-foreground">{t.almanac.thought}</p>
-        <blockquote className={cn('mt-1.5 font-display leading-snug', wide ? 'text-[1.3rem]' : 'text-[1.1rem]')}>{fmt(t.almanac.quoted, { text: thought.text })}</blockquote>
+        <blockquote className={cn('mt-1.5 text-balance font-display leading-snug', wide ? 'text-[1.3rem]' : 'text-[1.1rem]')}>{fmt(t.almanac.quoted, { text: thought.text })}</blockquote>
         <p className="mt-1 font-label text-[0.82rem] text-muted-foreground">{thought.by}</p>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- passing english
+
+/**
+ * A word of the day from J. Redding Ware's dictionary of Victorian slang (1909, public domain), set like an
+ * entry in it: the word, what it meant and how one might have said it. "Another word" turns the page.
+ */
+export function PassingEnglishCard({ className }: { className?: string }) {
+  const { month, day } = useMonthAndDay();
+  const [turned, setTurned] = useState(0);
+  const { t, fmt } = useI18n();
+  const { words, ...w } = t.almanac.passingEnglish;
+  // A month's words, begun at another place each month so the 1st is not always the same one.
+  const entry = words[(day - 1 + month * 5 + turned) % words.length];
+  return (
+    <section aria-labelledby="passing-english" className={cn('card-paper grid items-center gap-x-8 gap-y-4 px-6 py-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:px-9', className)}>
+      <Engraving name="quill" className="h-32 justify-self-center max-sm:hidden sm:h-40" />
+      <div className="text-center sm:border-l sm:border-rule/40 sm:pl-8 sm:text-left">
+        <h2 id="passing-english" className="kicker">
+          {w.title}
+        </h2>
+        {/* Room for the longest entry, so turning to another word moves nothing on the page. */}
+        <div className="min-h-[9.5rem] sm:min-h-[7.4rem]" aria-live="polite">
+          <div key={entry.word} className={turned > 0 ? 'word-turn' : undefined}>
+            <p className="headline mt-1.5 text-balance text-[1.7rem] leading-tight sm:text-[2.1rem]">{entry.word}</p>
+            <p className="mt-1.5 text-[1.05rem]">{entry.meaning}</p>
+            <p className="mt-1 text-balance font-display text-[1.02rem] italic text-muted-foreground">{fmt(t.almanac.quoted, { text: entry.example })}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-rule/30 pt-2 sm:justify-between">
+          <p className="font-label text-[0.76rem] text-muted-foreground">{w.source}</p>
+          <button
+            type="button"
+            onClick={() => setTurned((n) => n + 1)}
+            className="group/read inline-flex min-h-10 items-center gap-2.5 font-display text-[1rem] font-semibold text-(--brass-ink) hover:text-foreground"
+          >
+            {w.another}
+            <Ornament name="fist" className="fist-poke h-[0.95rem] [--ornament-ink:currentColor]" />
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -511,7 +555,7 @@ export function MonthAlmanac({ className, wide = false }: { className?: string; 
 export function OnThisDayCard({ data, className }: { data: OnThisDay; className?: string }) {
   const { t, fmt, rich } = useI18n();
   return (
-    <section aria-labelledby="on-this-day" className={cn('card-paper @container px-5 pb-4 pt-5', className)}>
+    <section aria-labelledby="on-this-day" className={cn('card-paper @container flex flex-col px-5 pb-4 pt-5', className)}>
       <p className="kicker text-center">{t.almanac.fromAlmanac}</p>
       <h2 id="on-this-day" className="mt-1 text-center font-display text-[1.35rem] font-semibold italic leading-tight text-balance">
         {fmt(t.almanac.onThisDay, { date: data.dateLabel })}
@@ -537,6 +581,10 @@ export function OnThisDayCard({ data, className }: { data: OnThisDay; className?
           </li>
         ))}
       </ol>
+      {/* From 1024px the card is as tall as the two beside it: a printer's press fills the foot, as printers filled a short column. */}
+      <div className="hidden flex-1 items-center justify-center py-3 lg:flex">
+        <Engraving name="press" className="h-28 opacity-85" />
+      </div>
       <p className="mt-2 border-t border-rule/30 pt-2 text-center font-label text-[0.72rem] text-muted-foreground">
         {rich(t.almanac.wikipediaCredit, {
           link: (

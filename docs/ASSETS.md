@@ -142,6 +142,10 @@ The "On this day" box on the front page quotes three entries a day from Wikipedi
 the Wikimedia feed API (`/api/rest_v1/feed/onthisday/selected`). The text is CC BY-SA 4.0; the box
 links each entry to its article and credits Wikipedia under the list.
 
+The Victorian words under the almanac ("Passing English", `lib/i18n/en.ts`) are from J. Redding Ware, *Passing English
+of the Victorian Era* (London, Routledge, 1909), public domain, [Internet Archive](https://archive.org/details/passingenglishof00wareuoft).
+The meanings are shortened; the example sentences were written for this site.
+
 ## Sound
 
 The banner's ambient sound, a calm 1890s promenade (`lib/ambience.ts`), is made from real field

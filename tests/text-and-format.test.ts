@@ -3,13 +3,13 @@ import { toClipping } from '../lib/guest-clippings';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isLightColor, shade } from '../lib/colors';
-import { FEED_PAGE_SIZE, FIRST_PAGE_SIZE, feedRpcArgs, gridGaps, pageCount, pageFromSearchParams, pageHref, paperSlugsFromParams, queryWithout, searchFromParams, sectionFromSlug, visiblePages } from '../lib/feed';
-import { buildFrontPage, DIGEST_LINES, type FrontRow } from '../lib/front-page';
+import { FEED_PAGE_SIZE, FIRST_PAGE_SIZE, feedRpcArgs, gridGaps, listMoment, pageCount, pageFromSearchParams, pageHref, paperSlugsFromParams, queryAsOf, queryWithout, searchFromParams, sectionFromSlug, visiblePages } from '../lib/feed';
+import { aboutTheSame, buildFrontPage, DIGEST_LINES, oncePerNews, sameNews, type FrontRow } from '../lib/front-page';
 import { isPaperPath, loginPath, paperPath, paperSlug, searchPath, sectionPath, sectionSlug, storyPath } from '../lib/routes';
 import { recallStory, rememberStory } from '../lib/story-cache';
 import { formatRelativeTime } from '../lib/format';
 import { safeNextPath } from '../lib/redirect';
-import { cleanText, decodeEntities, plainText, truncate } from '../lib/text';
+import { cleanText, decodeEntities, paperByline, plainText, truncate } from '../lib/text';
 import { validateUsername } from '../lib/validation';
 
 describe('text helpers', () => {
@@ -49,6 +49,19 @@ describe('text helpers', () => {
   });
 });
 
+describe('names and letters', () => {
+  it('keeps the capital of an accented letter', () => {
+    assert.equal(cleanText('&Eacute;douard et Andr&eacute;, &Uuml;ber'), 'Édouard et André, Über');
+    assert.equal(cleanText('R&amp;D &AMP; more'), 'R&D & more');
+  });
+  it('prints a newspaper without the desk its feed belongs to', () => {
+    assert.equal(paperByline('Daily Mail - Health'), 'Daily Mail');
+    assert.equal(paperByline('DW - Top stories'), 'DW');
+    assert.equal(paperByline('Rolling Stone'), 'Rolling Stone');
+    assert.equal(paperByline('Bild-Zeitung'), 'Bild-Zeitung');
+  });
+});
+
 describe('formatRelativeTime', () => {
   const now = Date.parse('2026-11-12T12:00:00Z');
   it('formats recent times relatively', () => {
@@ -58,8 +71,22 @@ describe('formatRelativeTime', () => {
     assert.equal(formatRelativeTime('2026-11-10T12:00:00Z', now), '2d ago');
   });
   it('falls back to a date for older items', () => {
-    assert.equal(formatRelativeTime('2026-10-01T12:00:00Z', now), 'Oct 1');
-    assert.equal(formatRelativeTime('2025-10-01T12:00:00Z', now), 'Oct 1, 2025');
+    assert.equal(formatRelativeTime('2026-10-01T12:00:00Z', now), '1 Oct');
+    assert.equal(formatRelativeTime('2025-10-01T12:00:00Z', now), '1 Oct 2025');
+  });
+});
+
+describe('a piece of news is printed once', () => {
+  const lead = 'Major Xbox outage stops some gamers from logging in and playing games';
+  it('knows two headlines on the same news, and keeps different ones', () => {
+    assert.equal(sameNews('Serbia blast death toll rises to 20', 'Death toll in Serbia blast rises to 20 as Russia denies role'), true);
+    assert.equal(sameNews('The Arc browser is dead', 'Hydropower project threatens a biodiversity hotspot'), false);
+    assert.equal(sameNews('', ''), false);
+    assert.deepEqual(oncePerNews([{ title: 'Moon to light up UK sky' }, { title: 'Moon to light up the UK sky' }, { title: 'Rates held at 4%' }]).length, 2);
+  });
+  it('keeps other tellings of the lead out of the dispatches', () => {
+    assert.equal(aboutTheSame('Xbox Live is down as frustrated gamers not able to sign in', [{ title: lead }]), true);
+    assert.equal(aboutTheSame('Google admits AI search is making far fewer people visit websites', [{ title: lead }]), false);
   });
 });
 
@@ -70,6 +97,17 @@ describe('lists of stories', () => {
     { id: 'c2', name: 'Science', sort_order: 2 },
     { id: 'c3', name: 'Sports', sort_order: 3 },
   ];
+
+  it('turns the pages of a list as it stood when it was opened', () => {
+    const now = 1_800_000_000;
+    assert.equal(listMoment({ 'as-of': String(now - 60) }, 2, now), now - 60);
+    assert.equal(listMoment({ 'as-of': String(now - 60) }, 1, now), now, 'page 1 is always the newest');
+    assert.equal(listMoment({ 'as-of': String(now + 60) }, 2, now), now, 'not a moment still to come');
+    assert.equal(listMoment({ 'as-of': String(now - 7 * 3600) }, 2, now), now, 'not an old link');
+    assert.equal(listMoment({ 'as-of': 'x' }, 2, now), now);
+    assert.equal(pageHref('/latest', queryAsOf({}, now), 2), `/latest?as-of=${now}&page=2`);
+    assert.equal(pageHref('/latest', queryAsOf({}, now), 1), '/latest');
+  });
 
   it('pages a list: 16 on the first page with a lead, then 15; a search 15 from the start', () => {
     const list = { categoryIds: ['c1'], search: '' };

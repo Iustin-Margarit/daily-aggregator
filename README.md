@@ -1,7 +1,7 @@
 # The Daily Aggregator
 
 **All the news that fits your interests.** A personalized news aggregator laid out like an
-old-school broadsheet: the latest headlines from 30+ publishers, filtered by the sections you
+old-school broadsheet: the latest headlines from dozens of newspapers, filtered by the sections you
 care about.
 
 **Read it live: [daily-aggregator.vercel.app](https://daily-aggregator.vercel.app)**, no account needed.
@@ -25,7 +25,7 @@ Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS 4** and 
 - **One front page for everyone** (`/`): the lead story (the World or Technology news that the most
   papers carry right now, else the newest with a photo) beside "Latest dispatches" (ten one-line
   headlines), then every section in brief (a photo story, four headlines, "All World news"). 8 sections
-  from 47 RSS sources, refreshed every hour; the Newsroom switches any of them on or off.
+  from about 50 RSS sources, refreshed every hour; the Newsroom switches any of them on or off.
 - **Quick read**: pressing a headline opens the story in a sheet over the page (a framed page in the
   middle on a computer, the whole screen on a phone) with the photo, the headline, "Read the full
   report" right under it, the summary, Save and Share, and at its foot the same news from other papers

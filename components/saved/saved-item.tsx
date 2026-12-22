@@ -2,6 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import { ArticleImage } from '@/components/articles/article-image';
+import { BylineRow } from '@/components/articles/byline';
 import { CategoryBadge } from '@/components/articles/category-badge';
 import { StoryLink } from '@/components/story/story-link';
 import { Ornament } from '@/components/site/ornament';
@@ -18,9 +19,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatReadingTime } from '@/lib/format';
+import { fromClipping } from '@/lib/guest-clippings';
 import { useI18n } from '@/lib/i18n/client';
-import { cleanText } from '@/lib/text';
-import type { FeedArticle, SavedArticle, SavedFolder } from '@/lib/types';
+import { cleanText, paperByline } from '@/lib/text';
+import type { SavedArticle, SavedFolder } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 type SavedItemProps = {
@@ -41,7 +43,7 @@ type SavedItemProps = {
 function SavedItemImpl({ article, folders, onOpen, onMove, onNewFolder, onRemove }: SavedItemProps) {
   const folder = folders.find((f) => f.id === article.folder_id);
   // The story as the quick-read sheet wants it, so it opens at once from this copy.
-  const story = useMemo<FeedArticle>(() => ({ ...article, id: article.article_id, author: null, is_saved: true }), [article]);
+  const story = useMemo(() => fromClipping(article), [article]);
   const title = cleanText(article.title);
   const { t, fmt, rich } = useI18n();
   const w = t.saved.item;
@@ -60,20 +62,16 @@ function SavedItemImpl({ article, folders, onOpen, onMove, onNewFolder, onRemove
         <ArticleImage src={article.image_url} alt="" category={article.category_name} width={300} sizes="(min-width: 640px) 8.5rem, 4.5rem" className="aspect-4/3 w-full" />
       </StoryLink>
 
-      <p className="byline col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 self-center text-[0.75rem] leading-snug sm:self-start sm:text-[0.8rem]">
-        <CategoryBadge name={article.category_name} className="mr-0.5 px-1.5 py-0 text-[0.62rem] sm:text-[0.66rem]" />
-        <span>{article.source_name}</span>
-        <span aria-hidden="true">·</span>
-        <span>{rich(w.saved, { time: <TimeAgo date={article.saved_at} /> })}</span>
-        {readingTime && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{readingTime}</span>
-          </>
-        )}
+      <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 self-center sm:self-start">
+        <CategoryBadge name={article.category_name} className="px-1.5 py-0 text-[0.62rem] sm:text-[0.66rem]" />
+        <BylineRow className="gap-y-0.5 text-[0.75rem] leading-snug sm:text-[0.8rem]">
+          {paperByline(article.source_name)}
+          <>{rich(w.saved, { time: <TimeAgo date={article.saved_at} /> })}</>
+          {readingTime}
+        </BylineRow>
         {/* Said in words for screen readers; the eye sees the softer headline. */}
         {article.is_read && <span className="sr-only">{w.read}</span>}
-      </p>
+      </div>
 
       <h2
         className={cn(

@@ -53,8 +53,8 @@ export function MottoRibbon({ className }: { className?: string }) {
       <Engraving name="ribbon" className="relative w-full" />
       <svg viewBox="0 0 873 300" className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-label={motto}>
         <path id={pathId} d="M 92 91 Q 420 41 748 95" fill="none" />
-        <text className="fill-current font-serif italic" fontSize="37" aria-hidden="true">
-          <textPath href={`#${pathId}`} startOffset="50%" textAnchor="middle" textLength="600" lengthAdjust="spacing">
+        <text className="fill-current font-serif italic" fontSize="41" aria-hidden="true">
+          <textPath href={`#${pathId}`} startOffset="50%" textAnchor="middle" textLength="640" lengthAdjust="spacing">
             {motto}
           </textPath>
         </text>

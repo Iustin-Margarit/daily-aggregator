@@ -227,18 +227,16 @@ async function isUsableImage(url: string): Promise<boolean> {
 /**
  * Reads the page of each article once:
  *  - the reading time of the story (articles.reading_minutes; 0 = unknown)
- *  - new articles only (`fixImages`):
- *    - no image in the feed  -> use the article page's og:image
- *    - huge original (e.g. 8000px) on a CDN we cannot resize -> og:image, or no image
+ *  - no image in the feed  -> use the article page's og:image
+ *  - huge original (e.g. 8000px) on a CDN we cannot resize -> og:image, or no image
  * Lookups not started before the deadline are left for the next run (their
- * reading time stays null, so the backfill picks them up).
+ * reading time stays null, so the backfill picks them up, photo included).
  */
-async function readPages(supabase: ServiceClient, articles: NewArticle[], options: { fixImages: boolean; deadline: number }) {
+async function readPages(supabase: ServiceClient, articles: NewArticle[], options: { deadline: number }) {
   const stats = { measured: 0, timed: 0, added: 0, replaced: 0, removed: 0 };
   await mapWithConcurrency(articles, 8, async (article) => {
     if (Date.now() > options.deadline) return;
-    const imageOk =
-      !options.fixImages || (article.image_url !== null && (canResizeImage(article.image_url) || (await isUsableImage(article.image_url))));
+    const imageOk = article.image_url !== null && (canResizeImage(article.image_url) || (await isUsableImage(article.image_url)));
     const page = await inspectPage(article.url);
     let image = article.image_url;
     if (!imageOk) image = page.image && page.image !== article.image_url && (await isUsableImage(page.image)) ? page.image : null;
@@ -362,13 +360,13 @@ export async function runIngestion(
     const deadline = Math.min(Date.now() + (options.pageBudgetMs ?? 25_000), started + timeBudget);
     const toRead = fresh.slice(0, options.maxPageLookups ?? 300);
     if (toRead.length > 0) {
-      const pages = await readPages(supabase, toRead, { fixImages: true, deadline });
+      const pages = await readPages(supabase, toRead, { deadline });
       log(
         `Pages: read ${pages.measured} of ${fresh.length} new stories, ${pages.timed} with a reading time; images added ${pages.added}, replaced ${pages.replaced} oversized, removed ${pages.removed}.`,
       );
     }
 
-    // Recent stories from earlier runs that have no reading time yet.
+    // Recent stories from earlier runs whose page was never read: no reading time yet, and perhaps no photo.
     const backfill = options.maxBackfill ?? 60;
     if (backfill > 0 && Date.now() < deadline) {
       const { data: older } = await supabase
@@ -379,8 +377,8 @@ export async function runIngestion(
         .order('created_at', { ascending: false })
         .limit(backfill);
       if (older?.length) {
-        const pages = await readPages(supabase, older, { fixImages: false, deadline });
-        log(`Reading time: measured ${pages.measured} older stories, ${pages.timed} with a reading time.`);
+        const pages = await readPages(supabase, older, { deadline });
+        log(`Catching up: read ${pages.measured} older stories, ${pages.timed} with a reading time; images added ${pages.added}, removed ${pages.removed}.`);
       }
     }
 

@@ -16,6 +16,16 @@ const SKY_SIZES = [
 ];
 const pick = (widths: number[], width: number) => widths.find((w) => w >= width) ?? widths[widths.length - 1];
 
+/**
+ * A photo's address as a URL. NY Post's feed has the path and query percent-encoded (/wp-content%2Fuploads%2F...jpg?w%3D1024):
+ * the server then ignores the width and sends the original, up to 20 megapixels. Written out plainly it resizes.
+ */
+function photoUrl(src: string): URL {
+  const url = new URL(src);
+  if (!/^\/wp-content%2F/i.test(url.pathname)) return url;
+  return new URL(url.pathname.replace(/%2F/gi, '/'), url.origin);
+}
+
 const RULES: Rule[] = [
   // WordPress VIP / Jetpack Photon (Deadline, Variety, The Verge, TechCrunch, The Hill, Al Jazeera, NASA, STAT)
   {
@@ -40,6 +50,22 @@ const RULES: Rule[] = [
     resize: (u, w) => {
       u.pathname = u.pathname.replace(/-\d+-(\d+)\.(png|jpe?g|webp)$/i, `-${w}-$1.$2`);
     },
+  },
+  // Engadget: .../l-intro-123.jpg is the full original (up to 1600px); the site keeps two smaller copies beside it,
+  // intro-123.sm.webp (428px) and intro-123.webp (780px).
+  {
+    test: (u) => u.hostname === 'www.engadget.com' && /^\/img\/gallery\/.+\/(l-)?[^/]+\.(jpe?g|png)$/i.test(u.pathname),
+    resize: (u, w) => {
+      if (w > 800) return 1600;
+      const small = w <= 430;
+      u.pathname = u.pathname.replace(/\/(?:l-)?([^/]+)\.(?:jpe?g|png)$/i, small ? '/$1.sm.webp' : '/$1.webp');
+      return small ? 428 : 780;
+    },
+  },
+  // MarketWatch (Dow Jones): images.mktw.net/im-123 is 1280px without a width
+  {
+    test: (u) => u.hostname === 'images.mktw.net' && /^\/im-\d+/.test(u.pathname),
+    resize: (u, w) => u.searchParams.set('width', String(w)),
   },
   // CNBC
   {
@@ -115,7 +141,7 @@ const RULES: Rule[] = [
 /** True when we know how to request a smaller version of this image. */
 export function canResizeImage(src: string): boolean {
   try {
-    const url = new URL(src);
+    const url = photoUrl(src);
     return RULES.some((r) => r.test(url));
   } catch {
     return false;
@@ -127,7 +153,7 @@ export function sizedImageUrl(src: string | null | undefined, width: number): st
   if (!src) return null;
   let url: URL;
   try {
-    url = new URL(src);
+    url = photoUrl(src);
   } catch {
     return src;
   }
@@ -149,7 +175,7 @@ export function imageSrcSet(src: string | null | undefined, maxWidth: number): s
   if (!src) return undefined;
   let rule: Rule | undefined;
   try {
-    const url = new URL(src);
+    const url = photoUrl(src);
     rule = RULES.find((r) => r.test(url));
   } catch {
     return undefined;
@@ -158,7 +184,7 @@ export function imageSrcSet(src: string | null | undefined, maxWidth: number): s
   const widths = [...SRCSET_WIDTHS.filter((w) => w < maxWidth), Math.round(maxWidth)];
   const entries = new Map<number, string>();
   for (const width of widths) {
-    const url = new URL(src);
+    const url = photoUrl(src);
     const actual = rule.resize(url, width) ?? width;
     if (!entries.has(actual)) entries.set(actual, `${url.toString()} ${actual}w`);
   }
