@@ -26,7 +26,8 @@ export function SectionDigest({ digest, number, userId }: { digest: Digest; numb
 
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col" data-section={style.key ?? undefined}>
-      <header className="flex items-center gap-3.5 border-b-[3px] border-double border-(--section)/45 pb-3">
+      {/* One height for one or two lines of description, so the rules and photos of a row of sections line up. */}
+      <header className="flex items-center gap-3.5 border-b-[3px] border-double sm:min-h-[5.9rem] border-(--section)/45 pb-3">
         {/* The section's stamp, small, as in Sections (styles: .section-stamp, the stamp utility). */}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="section-stamp block w-[4.4rem] shrink-0">
           <span className="stamp flex flex-col items-center [--hole:3.5px]">
@@ -42,7 +43,7 @@ export function SectionDigest({ digest, number, userId }: { digest: Digest; numb
               {section.name}
             </Link>
           </h2>
-          <p className="mt-0.5 line-clamp-1 text-[0.9rem] italic text-muted-foreground">{section.description}</p>
+          <p className="mt-0.5 text-balance text-[0.9rem] italic leading-snug text-muted-foreground">{section.description}</p>
         </div>
       </header>
 

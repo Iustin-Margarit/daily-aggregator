@@ -112,6 +112,8 @@ Small pieces for the interface, printed in brass or ink through CSS masks
 | `moon.webp` | Johnny Automatic's man in the moon, from an old sheet-music cover, made solid: the night edition | [freesvg.org](https://freesvg.org/johnny-automatic-man-in-the-moon) | CC0 |
 | `watch-case.webp` | A gentleman's pocket watch with an engraved nickel case, from the United Watch & Jewelry Company catalogue (1911): its bow, crown and engraved bezel, with the dial cut away, printed in brass round the masthead's live watch dial | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pocket_Watch_for_Young_Men_with_Engraved_Nickel_Case.png) | Public domain |
 | `watch-bezel.webp` | The same watch's engraved bezel on its own, framing the lunar almanac so the two masthead instruments match | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pocket_Watch_for_Young_Men_with_Engraved_Nickel_Case.png) | Public domain |
+| `watch-brass-day.webp`, `watch-brass-night.webp`, `moon-brass-day.webp`, `moon-brass-night.webp` | The metal under the engraved watch case and the moon's bezel, with its shadow on the paper: shaded by a script for this site from the outline of `watch-case.webp` | Made for this site from the engraving above | Public domain source |
+| `ribbon-silk-day.webp`, `ribbon-silk-night.webp` | The silk under the motto's engraved ribbon: shaded by a script for this site from the hatching of `engravings/ribbon.webp` | Made for this site from that engraving | Same as the ribbon engraving |
 | `moon-engraving.webp` | Claude Mellan, *Full Moon* (1635, engraved for Peiresc and Gassendi; Metropolitan Museum of Art), the disc only: the lunar almanac's moon, with tonight's shadow laid over it | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Full_moon_by_Claude_Mellan_1635.jpg) | CC0 |
 | `key.webp` | A skeleton key: Log out | [freesvg.org](https://freesvg.org/skeleton-key) | CC0 |
 | `broadsheet.webp` | A folded newspaper with a turned corner (OpenClipartVectors), its greys made into ink: the Front Page tab | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Newspaper-154444.svg) | CC0 |
@@ -125,7 +127,11 @@ Small pieces for the interface, printed in brass or ink through CSS masks
 
 `paper.webp`: [Paper006](https://ambientcg.com/view?id=Paper006) from ambientCG (CC0), converted to a
 grey detail map that is multiplied onto the paper colour of either edition. `paper-night.webp` is the
-same texture inverted and darkened (light fibres), screened onto the night edition's sheet.
+same texture inverted and darkened (light fibres), screened onto the night edition's sheet. Both also carry the scan's relief
+(its normal map, lit from the upper left) and faint warm clouds, as on old stock.
+
+`sheet-edges-day.webp`, `sheet-edges-night.webp`: the cut edges of the sheets under the page, drawn by a script for this site
+(no source picture); a border-image, so its corners stay and its sides repeat.
 
 `desk-day.webp`: [Wood067](https://ambientcg.com/view?id=Wood067) from ambientCG (CC0), a figured
 walnut, toned darker and less saturated: the morning desk.
@@ -141,6 +147,10 @@ The "On this day" box on the front page quotes three entries a day from Wikipedi
 [selected anniversaries](https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries), fetched from
 the Wikimedia feed API (`/api/rest_v1/feed/onthisday/selected`). The text is CC BY-SA 4.0; the box
 links each entry to its article and credits Wikipedia under the list.
+
+The Victorian words under the almanac ("Passing English", `lib/i18n/en.ts`) are from J. Redding Ware, *Passing English
+of the Victorian Era* (London, Routledge, 1909), public domain, [Internet Archive](https://archive.org/details/passingenglishof00wareuoft).
+The meanings are shortened; the example sentences were written for this site.
 
 ## Sound
 
@@ -170,6 +180,13 @@ same tile set again at 512 px; the maskable one fills the square, so phones can 
 `opengraph-image.png` / `twitter-image.png` (1200×630) set the title, the motto and a line of copy in
 the site's fonts (OFL) on the paper texture above, with the Spencerian flourish (CC0) and Edward
 Penfield's reader (1897, public domain), both credited above.
+
+## README pictures (`docs/readme/`)
+
+Photographs of the site's own parts, made only from artwork credited above: the nameplate in both editions
+(`nameplate-day.webp`, `nameplate-night.webp`), and the stack as eight postage stamps in the style of the
+Sections page (`stack-*.webp`: printing press, printer's fist, typewriter, quill, printing office, airship,
+telegraph key, newsboy). The product names belong to their owners; no logos are used.
 
 ## Drawn for this project
 

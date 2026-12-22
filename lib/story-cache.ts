@@ -101,6 +101,20 @@ export function sheetWasPushed(): boolean {
   return typeof window !== 'undefined' && (window.history.state as { sheet?: string } | null)?.sheet === PUSHED;
 }
 
+/** Where the reader was when the sheet opened over a page, so closing it can put the keyboard back there. */
+let openedFrom: { slug: string; path: string } | null = null;
+
+/** The headline the open sheet was pressed from, if its page is still the one on screen (null otherwise). */
+export function sheetOpener(): HTMLElement | null {
+  const from = openedFrom;
+  openedFrom = null;
+  if (!from) return null;
+  const { pathname } = window.location;
+  if (pathname !== from.path && !pathname.startsWith(storyPath(''))) return null;
+  const links = document.querySelectorAll<HTMLElement>(`main a[data-story-link="${CSS.escape(from.slug)}"]`);
+  return [...links].find((link) => link.getClientRects().length > 0) ?? null;
+}
+
 /**
  * Opens a story in the sheet. Over a page it adds a history entry (Back closes the sheet); from inside the
  * sheet (`replace`) it takes the open story's place, so Close still returns to the page underneath.
@@ -112,6 +126,7 @@ export function openSheet(slug: string, { replace = false }: { replace?: boolean
     // Keep the mark of the entry being replaced: pushed over a page, or a story's own page.
     window.history.replaceState({ sheet: (window.history.state as { sheet?: string } | null)?.sheet }, '', url);
   } else {
+    openedFrom = { slug: decodeSlug(slug), path: window.location.pathname };
     window.history.pushState({ sheet: PUSHED }, '', url);
   }
   loadStoryDetail(slug);

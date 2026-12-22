@@ -89,6 +89,25 @@ export function sectionFromSlug(categories: Category[], slug: string): Category 
   return categories.find((c) => sectionSlug(c.name) === name);
 }
 
+/** The moment a list was opened, kept in its page links (page 2 on), in seconds. */
+const AS_OF = 'as-of';
+/** Older than this, a page link prints the list as it is now. */
+const AS_OF_KEPT = 6 * 60 * 60;
+
+/**
+ * The moment a list is printed as of, in seconds. Page 1 is always now; its links carry the moment on, so stories
+ * fetched while the reader turns the pages do not push others over the edge and print them twice.
+ */
+export function listMoment(params: SearchParams, page: number, now: number = Math.floor(Date.now() / 1000)): number {
+  const kept = Number(firstParam(params[AS_OF]));
+  return page > 1 && Number.isInteger(kept) && kept <= now && kept > now - AS_OF_KEPT ? kept : now;
+}
+
+/** A list's query with the moment it is printed as of, for its page links. */
+export function queryAsOf(query: Record<string, string>, moment: number): Record<string, string> {
+  return { ...query, [AS_OF]: String(moment) };
+}
+
 /**
  * One page of a list: the list's own address and query (`/latest?topics=all`,
  * `/search?q=storm`) with ?page=N added from page 2 on.
@@ -96,6 +115,7 @@ export function sectionFromSlug(categories: Category[], slug: string): Category 
 export function pageHref(path: string, query: Record<string, string>, page: number): string {
   const params = new URLSearchParams(query);
   if (page > 1) params.set('page', String(page));
+  else params.delete(AS_OF);
   const text = params.toString();
   return text ? `${path}?${text}` : path;
 }

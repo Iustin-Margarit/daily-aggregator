@@ -67,8 +67,10 @@ function decodeOnce(text: string): string {
         return match;
       }
     }
-    const named = NAMED_ENTITIES[entity.toLowerCase()];
-    return named ?? match;
+    const named = NAMED_ENTITIES[entity] ?? NAMED_ENTITIES[entity.toLowerCase()];
+    if (!named) return match;
+    // The capital of an accented letter is the same name with a capital (&Eacute; is É, &eacute; is é).
+    return /^\p{Ll}$/u.test(named) && /^[A-Z]/.test(entity) && named !== 'ß' ? named.toUpperCase() : named;
   });
 }
 
@@ -141,6 +143,14 @@ const NO_AUTHOR = /^(none|null|undefined|nil|n\/?a|unknown|anonymous|-+)$/i;
 export function authorName(raw: string | null | undefined): string | null {
   const text = cleanText(raw);
   return text && !NO_AUTHOR.test(text) ? text : null;
+}
+
+/**
+ * A newspaper's name as a byline prints it: feeds are kept by section ("Daily Mail - Health", "CNBC - Top News"),
+ * but the story already says its section. The full name stays wherever papers are chosen (Filter, Mute, Settings).
+ */
+export function paperByline(name: string): string {
+  return name.split(/\s+[-–—]\s+/)[0].trim() || name;
 }
 
 /** Truncates at a word boundary and appends an ellipsis. */

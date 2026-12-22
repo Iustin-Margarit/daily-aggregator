@@ -100,6 +100,16 @@ export function isGuestClipped(articleId: string): boolean {
   return getGuestClippings().articles.some((a) => a.article_id === articleId);
 }
 
+/** A visitor's own copy of a story, by its address: the paper forgets a story after 30 days, this browser does not. */
+export function guestClippingBySlug(slug: string): SavedArticle | null {
+  return getGuestClippings().articles.find((a) => a.slug === slug) ?? null;
+}
+
+/** A saved story as the paper's own components want it. */
+export function fromClipping(clipping: SavedArticle): FeedArticle {
+  return { ...clipping, id: clipping.article_id, author: null, is_saved: true };
+}
+
 /** A story from the paper as a clipping. */
 export function toClipping(article: FeedArticle): SavedArticle {
   return {

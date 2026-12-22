@@ -2,14 +2,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { StoryList } from '@/components/feed/story-list';
+import { HeadlineList } from '@/components/front/headline-list';
 import { SearchForm } from '@/components/front/search-form';
 import { SectionRibbon, type RibbonPlace } from '@/components/front/section-ribbon';
 import { Engraving } from '@/components/site/engraving';
 import { PageHeader } from '@/components/site/page-header';
+import { SectionHead } from '@/components/site/section-head';
 import { getCategoryStyle } from '@/lib/category-styles';
 import { getPapers, ribbonPapers } from '@/lib/data/cached';
 import { getReaderContext } from '@/lib/data/reader';
-import { feedRpcArgs, hasLeadPage, pageFromSearchParams, pageHref, paperSlugsFromParams, searchFromParams, sectionFromSlug, type SearchParams } from '@/lib/feed';
+import { feedRpcArgs, hasLeadPage, listMoment, pageFromSearchParams, pageHref, paperSlugsFromParams, queryAsOf, searchFromParams, sectionFromSlug, type SearchParams } from '@/lib/feed';
+import { oncePerNews } from '@/lib/front-page';
 import { sectionText } from '@/lib/i18n';
 import { getI18n } from '@/lib/i18n/server';
 import { refreshNewsIfStale } from '@/lib/ingestion/auto-refresh';
@@ -153,11 +156,11 @@ export async function PaperPage({ list, params }: { list: ListKind; params: Sear
   );
 
   const page = pageFromSearchParams(params);
-  // An empty search asks for words first; nothing to look up.
+  const moment = listMoment(params, page);
+  // An empty search asks for words first, with a few of the latest headlines under it.
   const nothingToFind = list.kind === 'search' && !filters.search;
-  const { data, error } = nothingToFind
-    ? { data: [] as FeedArticle[], error: null }
-    : await supabase.rpc('get_feed', feedRpcArgs(filters, page, new Date().toISOString(), guestMutes));
+  const { data, error } = await supabase.rpc('get_feed', feedRpcArgs(filters, nothingToFind ? 1 : page, new Date(moment * 1000).toISOString(), guestMutes));
+  const suggestions = nothingToFind ? oncePerNews((data ?? []) as FeedArticle[]).slice(0, 9) : [];
   if (error) console.error('[list] could not load the stories:', error.message);
   after(() => refreshNewsIfStale());
 
@@ -171,6 +174,24 @@ export async function PaperPage({ list, params }: { list: ListKind; params: Sear
       {head}
       {!searching && ribbon}
       {filteredLine}
+      {suggestions.length > 0 && (
+        <section className="mt-10 sm:mt-12" aria-labelledby="search-latest">
+          <SectionHead id="search-latest" engraving="telegraph">
+            {t.list.searchLatest}
+          </SectionHead>
+          <div className="mt-5 grid gap-x-9 gap-y-3 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 3, 6].map((from) => (
+              <HeadlineList
+                key={from}
+                articles={suggestions.slice(from, from + 3)}
+                withSection
+                thumbnails
+                className="max-md:not-first:border-t max-md:not-first:border-rule/30 max-md:not-first:pt-3"
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {!nothingToFind && (
         <StoryList
           articles={(data ?? []) as FeedArticle[]}
@@ -179,7 +200,7 @@ export async function PaperPage({ list, params }: { list: ListKind; params: Sear
           lead={hasLeadPage(filters)}
           search={filters.search}
           path={path}
-          query={query}
+          query={queryAsOf(query, moment)}
           userId={userId}
           i18n={i18n}
         />

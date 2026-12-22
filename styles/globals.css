@@ -187,6 +187,51 @@
   @apply font-label text-[0.8rem] text-muted-foreground;
 }
 
+@utility byline-row {
+  /*
+   * The parts of a byline with a printer's dot between them (components/articles/byline.tsx). Each part carries its
+   * dot in the gap before it; a part that starts a line has its dot outside the row, where it is cut off.
+   */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  column-gap: 0.95em;
+  clip-path: inset(-4px -4px -4px -3px);
+  & > * {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+  & > *::before {
+    content: '·' / '';
+    position: absolute;
+    left: -0.95em;
+    width: 0.95em;
+    text-align: center;
+  }
+}
+
+@utility news-photo {
+  /*
+   * A news photograph before it has arrived (components/articles/article-image.tsx): its section's engraving, pressed
+   * faintly into a tinted plate, so a slow photo never leaves an empty frame. Gone once the photo is printed.
+   */
+  --plate: color-mix(in oklab, hsl(var(--muted-foreground)) 26%, hsl(var(--card)));
+  --plate-wash: color-mix(in oklab, var(--plate) 78%, transparent);
+  background-color: var(--plate);
+  background-image: linear-gradient(var(--plate-wash), var(--plate-wash)), var(--photo-cut);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    auto 52%;
+  &[data-printed] {
+    background-image: none;
+    background-color: hsl(var(--muted));
+  }
+}
+
 @utility headline {
   @apply font-display font-semibold leading-[1.12] tracking-[-0.01em];
 }
@@ -598,11 +643,12 @@
     --sheet-grain-blend: multiply;
     --lamp: radial-gradient(ellipse 60% 900px at 50% 0, rgb(255 244 222 / 0.5), transparent 70%);
     --sheet-vignette: inset 0 0 110px rgb(110 72 28 / 0.16);
-    /* The sheet lies on a few more sheets, whose edges show along its sides and foot, then its shadow. */
+    /* The browned edge, where hands and air reach the paper. */
+    --sheet-brown: rgb(128 80 30 / 0.32);
+    /* The sheet lies on a few more sheets, whose cut edges show along its sides and foot (.sheet::before), then its shadow. */
+    --sheet-edges: url(/textures/sheet-edges-day.webp);
     --sheet-shadow:
-      0 0 0 1px rgb(70 45 20 / 0.35), 3px 2px 0 0 #ece2cf, 3px 2px 0 1px rgb(70 45 20 / 0.32), -3px 4px 0 0 #e5d9c2,
-      -3px 4px 0 1px rgb(70 45 20 / 0.32), 6px 6px 0 0 #efe6d4, 6px 6px 0 1px rgb(70 45 20 / 0.3), -6px 8px 0 0 #dfd2b9,
-      -6px 8px 0 1px rgb(70 45 20 / 0.3), 0 30px 80px -20px rgb(20 10 0 / 0.8), 0 0 50px rgb(20 10 0 / 0.35);
+      0 0 0 1px rgb(70 45 20 / 0.35), 0 30px 80px -20px rgb(20 10 0 / 0.8), 0 0 50px rgb(20 10 0 / 0.35);
     /* Engravings print slightly softer than text. */
     --engraving-ink: hsl(27 26% 20%);
     /* Gilt corner pieces of the print frames (.card-paper). */
@@ -612,6 +658,8 @@
     --frame-br: url(/ornaments/frame-day-br.webp);
     /* Real paper (ambientCG Paper006, CC0), grey-scaled so it multiplies onto any paper colour. */
     --paper-texture: url(/textures/paper.webp);
+    /* Metal type bites into the paper: the lower lip of each letter catches the light. */
+    --press: 0 1px 0 rgb(255 255 255 / 0.75);
     /* Edges browned by age. */
     --age: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 62%, rgb(120 84 38 / 0.12));
 
@@ -670,11 +718,12 @@
     --sheet-grain-blend: screen;
     --lamp: radial-gradient(ellipse 60% 900px at 50% 0, rgb(226 190 128 / 0.07), transparent 72%);
     --sheet-vignette: inset 0 0 140px rgb(0 0 0 / 0.55);
+    --sheet-brown: rgb(4 6 12 / 0.4);
+    --sheet-edges: url(/textures/sheet-edges-night.webp);
     --sheet-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.65), 3px 2px 0 0 #1c2231, 3px 2px 0 1px rgb(0 0 0 / 0.6), -3px 4px 0 0 #181d2a,
-      -3px 4px 0 1px rgb(0 0 0 / 0.6), 6px 6px 0 0 #212737, 6px 6px 0 1px rgb(0 0 0 / 0.55), -6px 8px 0 0 #151a25,
-      -6px 8px 0 1px rgb(0 0 0 / 0.55), 0 40px 100px -20px rgb(0 0 0 / 0.95), 0 0 60px rgb(0 0 0 / 0.55);
+      0 0 0 1px rgb(0 0 0 / 0.65), 0 40px 100px -20px rgb(0 0 0 / 0.95), 0 0 60px rgb(0 0 0 / 0.55);
     --engraving-ink: #d9bc80;
+    --press: 0 1px 0 rgb(0 0 0 / 0.6);
     --frame-tl: url(/ornaments/frame-night-tl.webp);
     --frame-tr: url(/ornaments/frame-night-tr.webp);
     --frame-bl: url(/ornaments/frame-night-bl.webp);
@@ -832,13 +881,17 @@
     max-width: calc(var(--page-max) + 5rem);
     margin-inline: auto;
     background-color: hsl(var(--background));
-    background-image: var(--lamp), var(--age), var(--sheet-grain);
+    /* No wider than the page's empty margin (.container), so it never lies under text. */
+    --brown: clamp(15px, 2.7vw, 40px);
+    --browned: linear-gradient(90deg, var(--sheet-brown), transparent var(--brown), transparent calc(100% - var(--brown)), var(--sheet-brown));
+    background-image: var(--lamp), var(--browned), var(--age), var(--sheet-grain);
     background-size:
       100% 100%,
       100% 100%,
+      100% 100%,
       512px 512px;
-    background-repeat: no-repeat, no-repeat, repeat;
-    background-blend-mode: normal, normal, var(--sheet-grain-blend);
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+    background-blend-mode: normal, normal, normal, var(--sheet-grain-blend);
     box-shadow: var(--sheet-vignette);
   }
   /* On wide screens the sheet lies on the desk (or the cobbles), with a margin all round and a shadow under it. */
@@ -849,6 +902,20 @@
       border-radius: 3px;
       box-shadow: var(--sheet-vignette), var(--sheet-shadow);
     }
+    /* The cut edges of the sheets underneath: one small picture, its corners kept and its sides repeated. It is empty
+       inside the sheet, so nothing on the page is covered. */
+    .sheet::before {
+      content: '';
+      position: absolute;
+      inset: -14px;
+      border: 28px solid transparent;
+      border-image: var(--sheet-edges) 56 / 28px round;
+      pointer-events: none;
+    }
+  }
+
+  .headline {
+    text-shadow: var(--press);
   }
 
   /* Reader's accent colour (Profile > Appearance), lighter in the night edition. */
@@ -880,6 +947,15 @@
   }
 }
 
+/* The top bar is the same sheet, so its two ends are browned too (outside the layers, to win over the .paper utility). */
+.sheet header.paper {
+  background-image: var(--browned), var(--paper-texture);
+  background-size:
+    100% 100%,
+    512px 512px;
+  background-blend-mode: normal, multiply;
+}
+
 /* A soft entrance for things that change in place (bulletins, the almanac). */
 @media (prefers-reduced-motion: reduce) {
 }
@@ -893,13 +969,19 @@
   /* The engraved brass of the watch case and the moon's bezel. */
   --brass-hi: #c9a65c;
   --brass-mid: #a07c34;
-  --brass-lo: #6e521d;
   /* Cream enamel, sepia print and blued-steel hands. */
   --dial-face: #fcf7ea;
   --dial-face-edge: #eadcbd;
   --dial-ink: hsl(26 30% 16%);
   --dial-hand: #1f3657;
-  --dial-glint: 0.55;
+  --dial-glint: 0.9;
+  /* The case's metal (baked, with its shadow on the paper), and the engraver's lines cut into it. */
+  --watch-brass: url(/ornaments/watch-brass-day.webp);
+  --moon-brass: url(/ornaments/moon-brass-day.webp);
+  --engrave-hi: #a67c36;
+  --engrave-lo: #644615;
+  /* The motto's ribbon: ivory silk by day, midnight-blue silk by night. */
+  --ribbon-silk: url(/ornaments/ribbon-silk-day.webp);
   /* The almanac dial: a parchment sky, a pale moon printed in sepia, its dark side hatched in deep sepia. */
   --almanac-sky: #e3d1a9;
   --almanac-line: hsl(26 30% 22% / 0.75);
@@ -912,13 +994,17 @@
 .dark {
   --brass-hi: #f0d595;
   --brass-mid: #d4b06a;
-  --brass-lo: #9a7838;
   /* Deep blue enamel with gilt print and gilt hands. */
   --dial-face: #18213a;
   --dial-face-edge: #0c1222;
   --dial-ink: #e3c98e;
   --dial-hand: #ecd08f;
-  --dial-glint: 0.12;
+  --dial-glint: 0.42;
+  --watch-brass: url(/ornaments/watch-brass-night.webp);
+  --moon-brass: url(/ornaments/moon-brass-night.webp);
+  --engrave-hi: #6b4d1c;
+  --engrave-lo: #2c1d06;
+  --ribbon-silk: url(/ornaments/ribbon-silk-night.webp);
   --almanac-sky: #0a0e19;
   --almanac-line: rgb(212 176 106 / 0.6);
   --almanac-star: var(--ink-gold);
@@ -926,6 +1012,27 @@
   --moon-ink: rgb(42 38 34 / 0.85);
   --moon-shade: #03050a;
   --moon-shade-alpha: 0.8;
+}
+/* The metal lies under the drawing and reaches past it, for the shadow (the picture's margin is 56 of 720 px). */
+.watch-brass,
+.moon-brass {
+  position: absolute;
+  background: var(--watch-brass) center / 100% 100% no-repeat;
+  inset: -5.4% -7.78%;
+}
+.moon-brass {
+  background-image: var(--moon-brass);
+  inset: -7.78%;
+}
+/* The motto's silk, under its engraved lines (24 px of margin round 873 x 300). */
+.ribbon-silk {
+  position: absolute;
+  top: 0;
+  left: -2.75%;
+  width: 105.5%;
+  margin-top: -2.75%;
+  aspect-ratio: 921 / 348;
+  background: var(--ribbon-silk) center / 100% 100% no-repeat;
 }
 .clock-hand {
   transition: transform 0.6s ease-out;
@@ -1048,6 +1155,129 @@ html:not(.dark) [data-section='sports'] .section-stamp {
   }
 }
 
+/*
+ * The engravings of the sections stir when their stamp is pointed at, each in its own way: the compass
+ * seeks north, the ship rolls, the airship floats, the gloves spar. A mouse only: a finger's tap opens the section.
+ */
+[data-section='world'] {
+  --stir: stir-compass 1.8s ease-in-out;
+}
+[data-section='politics'] {
+  --stir: stir-bell 1.1s ease-in-out;
+}
+[data-section='business'] {
+  --stir: stir-ship 2.4s ease-in-out infinite;
+}
+[data-section='technology'] {
+  --stir: stir-float 2.4s ease-in-out infinite;
+}
+[data-section='science'] {
+  --stir: stir-tilt 1.4s ease-in-out;
+}
+[data-section='health'] {
+  --stir: stir-pulse 0.9s ease-in-out infinite;
+}
+[data-section='sports'] {
+  --stir: stir-spar 0.55s ease-in-out infinite;
+}
+[data-section='entertainment'] {
+  --stir: stir-sway 1.5s ease-in-out infinite;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .section-stamp:hover .engraving {
+    animation: var(--stir, stir-tap 0.5s ease-in-out 2);
+  }
+}
+@keyframes stir-compass {
+  25% {
+    transform: rotate(75deg);
+  }
+  50% {
+    transform: rotate(-32deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes stir-bell {
+  30% {
+    transform: translateY(-3px) scale(1.06);
+  }
+  60% {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+@keyframes stir-ship {
+  25% {
+    transform: rotate(-6deg) translateY(1px);
+  }
+  75% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+}
+@keyframes stir-float {
+  30% {
+    transform: translate(6%, -10%) rotate(-3deg);
+  }
+  70% {
+    transform: translate(-6%, 6%) rotate(2deg);
+  }
+}
+@keyframes stir-tilt {
+  35%,
+  65% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes stir-pulse {
+  25% {
+    transform: scale(1.1);
+  }
+  45% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.07);
+  }
+}
+@keyframes stir-spar {
+  35% {
+    transform: translateX(-9%) rotate(-7deg);
+  }
+  70% {
+    transform: translateX(9%) rotate(7deg);
+  }
+}
+@keyframes stir-sway {
+  25% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes stir-tap {
+  50% {
+    transform: rotate(-4deg) translateY(1px);
+  }
+}
+
+/* "Another word": the next entry of the old dictionary is turned up. */
+.word-turn {
+  animation: word-turn 0.35s ease-out;
+}
+@keyframes word-turn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-turn {
+    animation: none;
+  }
+}
+
 /* A tick inked into a ledger box (components/ui/checkbox.tsx). */
 .ink-tick {
   animation: ink-tick 0.22s ease-out;
@@ -1160,12 +1390,14 @@ article:focus-within .photo-plate::after,
  */
 .masthead-glow {
   text-shadow:
+    var(--press),
     0 0 0.1em hsl(42 90% 55% / 0),
     0 0 0.45em hsl(38 90% 55% / 0);
   transition: text-shadow 0.5s ease;
   &:hover,
   &:focus-visible {
     text-shadow:
+      var(--press),
       0 0 0.1em hsl(42 90% 55% / 0.45),
       0 0 0.45em hsl(38 90% 58% / 0.3);
   }
@@ -1279,11 +1511,6 @@ article:focus-within .photo-plate::after,
     animation: lantern-breathe 7s ease-in-out infinite paused;
   }
 }
-/* The motto ribbon's paper band (components/site/logo.tsx): shown only while the lantern lights the chart. */
-.ribbon-paper {
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
 /* The same chart as .star-chart, in gilt, seen only within the lantern's circle. */
 .star-chart-lit {
   background-color: var(--chart-lit);
@@ -1326,9 +1553,6 @@ article:focus-within .photo-plate::after,
     & .star-chart-lit {
       opacity: var(--chart-lit-opacity);
     }
-    & .ribbon-paper {
-      opacity: 1;
-    }
     & .masthead-glow {
       text-shadow: var(--halo);
     }
@@ -1343,9 +1567,6 @@ article:focus-within .photo-plate::after,
   }
   & .star-chart-lit {
     opacity: var(--chart-lit-opacity);
-  }
-  & .ribbon-paper {
-    opacity: 1;
   }
   & .masthead-glow {
     text-shadow: var(--halo);
@@ -1516,6 +1737,10 @@ article:focus-within .photo-plate::after,
     &:focus-visible {
       outline: 2px solid hsl(var(--ring));
       outline-offset: -5px;
+    }
+    /* A mouse needs less height than a finger. */
+    @media (width >= 64rem) and (hover: hover) {
+      min-height: 2.5rem;
     }
     /* Small phones: a little tighter, so more of the longer French or Spanish labels fit beside Search. */
     @media (width < 25rem) {
@@ -1766,10 +1991,14 @@ article:focus-within .photo-plate::after,
     float: left;
     display: grid;
     place-items: center;
-    width: 4.7em;
-    height: 4.7em;
+    /*
+     * Three lines of the summary (3 x 1.625em, leading-relaxed) and no more: from the top of the first line's capitals
+     * to the foot of the third. Taller than that and a fourth line is set in beside nothing.
+     */
+    width: 4.2em;
+    height: 4.2em;
     /* A narrow gap on the right, so the rest of the first word stays close to its letter. */
-    margin: 0.32em 0.45em 0.15em 0;
+    margin: 0.38em 0.5em 0 0;
     isolation: isolate;
     &::before {
       content: '';
@@ -1790,7 +2019,7 @@ article:focus-within .photo-plate::after,
     position: relative;
     font-family: var(--font-fraunces), ui-serif, Georgia, serif;
     font-variation-settings: 'SOFT' 100;
-    font-size: 2.65em;
+    font-size: 2.4em;
     font-weight: 700;
     line-height: 1;
     color: var(--brass-ink);
@@ -1999,7 +2228,7 @@ article:focus-within .photo-plate::after,
 @media (min-width: 640px) {
   .quick-read {
     --qr-gap-y: clamp(0.75rem, 4.5dvh, 2.75rem);
-    width: min(42.5rem, 100vw - 3rem);
+    width: min(45rem, 100vw - 3rem);
     height: min(100dvh - 2 * var(--qr-gap-y), 68rem);
     margin: auto;
     border: 3px double hsl(var(--rule) / 0.75);
@@ -2021,6 +2250,29 @@ article:focus-within .photo-plate::after,
     animation-name: sheet-rise;
   }
 }
+/* The card is a page of the same paper: cut edges of a few more sheets under it, its sides browned in the empty margin only. */
+@media (min-width: 640px) {
+  .quick-read {
+    --browned: linear-gradient(90deg, rgb(128 80 30 / 0.2), transparent 1.75rem, transparent calc(100% - 1.75rem), rgb(128 80 30 / 0.2));
+    background-image: var(--browned), var(--paper-texture);
+    background-size:
+      100% 100%,
+      512px 512px;
+    background-blend-mode: normal, multiply;
+  }
+  .dark .quick-read {
+    --browned: linear-gradient(90deg, rgb(4 6 12 / 0.3), transparent 1.75rem, transparent calc(100% - 1.75rem), rgb(4 6 12 / 0.3));
+  }
+  /* 14 px of edges outside the card's 3 px border (as .sheet::before). */
+  .quick-read::before {
+    content: '';
+    position: absolute;
+    inset: -17px;
+    border: 28px solid transparent;
+    border-image: var(--sheet-edges) 56 / 28px round;
+    pointer-events: none;
+  }
+}
 /* A wheel or a swipe on the bar scrolls nothing (the page underneath stays put). */
 .quick-read-bar {
   touch-action: none;
@@ -2031,13 +2283,38 @@ article:focus-within .photo-plate::after,
   position: absolute;
   inset-inline: 0;
   top: 100%;
-  height: 0.9rem;
-  background: linear-gradient(hsl(var(--card) / 0.92), hsl(var(--card) / 0));
+  height: 0.6rem;
+  background: linear-gradient(hsl(var(--rule) / 0.1), transparent);
   pointer-events: none;
 }
+/* A slim brass scrollbar straight on the paper, clear of the frame. With a mouse, where the browser allows it, also
+   without arrows; touch screens keep their own, which takes no room. */
 .quick-read-scroller {
-  scrollbar-width: thin;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+@media (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    .quick-read-scroller {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: 12px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+        margin-block: 8px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-left-width: 2px;
+        border-right-width: 5px;
+        border-radius: 6px;
+        background: var(--scroll-thumb) content-box;
+      }
+    }
+  }
 }
 /* The two lists at the sheet's foot, when they arrive. */
 .sheet-extras {

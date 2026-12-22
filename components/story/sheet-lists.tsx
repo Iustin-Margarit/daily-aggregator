@@ -5,7 +5,7 @@ import { SheetLink } from '@/components/story/sheet-link';
 import { getCategoryStyle } from '@/lib/category-styles';
 import { sectionText } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/client';
-import { cleanText } from '@/lib/text';
+import { cleanText, paperByline } from '@/lib/text';
 import type { AlsoReported, RelatedArticle } from '@/lib/types';
 
 /**
@@ -15,7 +15,7 @@ import type { AlsoReported, RelatedArticle } from '@/lib/types';
 export function AlsoReportedBy({ stories }: { stories: AlsoReported[] }) {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="also-reported" className="mt-6 border-t-[3px] border-double border-rule/45 pt-3">
+    <section aria-labelledby="also-reported" className="mt-6 border-t-[3px] border-double border-rule/45 pt-3 first:mt-1.5">
       <h3 id="also-reported" className="kicker">
         {t.article.alsoReported}
       </h3>
@@ -25,9 +25,9 @@ export function AlsoReportedBy({ stories }: { stories: AlsoReported[] }) {
           <li key={story.id}>
             <SheetLink slug={story.slug} replace className="group block py-3">
               <span className="byline block">
-                <span className="font-semibold uppercase tracking-[0.08em] text-foreground/85">{story.source_name}</span> · <TimeAgo date={story.published_at} />
+                <span className="font-semibold uppercase tracking-[0.08em] text-foreground/85">{paperByline(story.source_name)}</span> · <TimeAgo date={story.published_at} />
               </span>
-              <span className="mt-1 block font-display text-[1.04rem] font-semibold leading-snug decoration-1 underline-offset-2 group-hover:underline">
+              <span className="mt-1 block text-pretty font-display text-[1.04rem] font-semibold leading-snug decoration-1 underline-offset-2 group-hover:underline">
                 {cleanText(story.title)}
               </span>
             </SheetLink>
@@ -47,7 +47,7 @@ export function MoreFromDesk({ stories, categoryName }: { stories: RelatedArticl
   const key = getCategoryStyle(categoryName).key;
   const heading = fmt(t.article.moreFromDesk, { section: sectionText(t, key, categoryName ?? '').name });
   return (
-    <section aria-labelledby="more-from-desk" className="mt-6 border-t-[3px] border-double border-rule/45 pt-3">
+    <section aria-labelledby="more-from-desk" className="mt-6 border-t-[3px] border-double border-rule/45 pt-3 first:mt-1.5">
       <h3 id="more-from-desk" className="kicker">
         {heading}
       </h3>
@@ -55,9 +55,9 @@ export function MoreFromDesk({ stories, categoryName }: { stories: RelatedArticl
         {stories.map((story) => (
           <li key={story.id} data-section={getCategoryStyle(story.category_name).key ?? undefined}>
             <SheetLink slug={story.slug} replace className="group block py-3">
-              <span className="headline line-clamp-3 text-[1.1rem] decoration-1 underline-offset-2 group-hover:underline">{cleanText(story.title)}</span>
+              <span className="headline line-clamp-3 text-pretty text-[1.1rem] decoration-1 underline-offset-2 group-hover:underline">{cleanText(story.title)}</span>
               <span className="byline mt-1 block">
-                <span className="font-medium text-foreground/80">{story.source_name}</span> · <TimeAgo date={story.published_at} />
+                <span className="font-medium text-foreground/80">{paperByline(story.source_name)}</span> · <TimeAgo date={story.published_at} />
               </span>
             </SheetLink>
           </li>

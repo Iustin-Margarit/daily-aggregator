@@ -4,14 +4,17 @@ import { useCallback, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { articleShareUrl, shareLink } from '@/components/articles/share';
 import { useToast } from '@/components/ui/toast';
-import { addGuestClipping, isGuestClipped, removeGuestClipping, subscribeGuestClippings, toClipping } from '@/lib/guest-clippings';
+import { addGuestClipping, getGuestClippings, isGuestClipped, removeGuestClipping, subscribeGuestClippings, toClipping } from '@/lib/guest-clippings';
 import { errorText } from '@/lib/error-text';
 import { useI18n } from '@/lib/i18n/client';
 import { savedState, setSavedState, subscribeSavedState } from '@/lib/saved-state';
 import { SAVED_PATH } from '@/lib/routes';
 import { createClient } from '@/lib/supabase/client';
 import { cleanText } from '@/lib/text';
-import type { FeedArticle } from '@/lib/types';
+import type { FeedArticle, SavedArticle } from '@/lib/types';
+
+/** What a saved story carries besides the story: Undo puts it back as it was. */
+type SavedDetails = Pick<SavedArticle, 'folder_id' | 'is_read' | 'saved_at'>;
 
 /**
  * Save (clip) / share with optimistic updates and friendly errors. A notice (toast) appears only when it
@@ -52,6 +55,8 @@ export function useArticleActions(article: FeedArticle, userId: string | null) {
   /** A guest's clip: kept in this browser, with a word about accounts. */
   const toggleGuestClip = () => {
     if (guestSaved) {
+      // The clipping as it was (its folder, read mark and date), for Undo.
+      const kept = getGuestClippings().articles.find((a) => a.article_id === article.id) ?? toClipping(article);
       const { error } = removeGuestClipping(article.id);
       if (error) {
         showToast({ type: 'error', title: s.removeFailed, message: errorText(error, t) });
@@ -60,7 +65,7 @@ export function useArticleActions(article: FeedArticle, userId: string | null) {
       showToast({
         type: 'success',
         title: s.removed,
-        action: { label: t.common.undo, onClick: () => void addGuestClipping(toClipping(article)) },
+        action: { label: t.common.undo, onClick: () => void addGuestClipping(kept) },
       });
       return;
     }
@@ -77,11 +82,20 @@ export function useArticleActions(article: FeedArticle, userId: string | null) {
     // No notice: the Save button itself shows the story saved (toasts are for Undo and errors only).
   };
 
-  const save = useCallback(async (): Promise<boolean> => {
+  /** Saves into the account; `kept` puts a story just removed back into its folder, with its read mark and date (Undo). */
+  const save = useCallback(async (kept?: SavedDetails): Promise<boolean> => {
     if (!userId) return false;
-    const { error } = await createClient().from('saved_articles').insert({ user_id: userId, article_id: article.id });
+    const table = createClient().from('saved_articles');
+    const row = { user_id: userId, article_id: article.id };
+    let details = kept;
+    let { error } = await table.insert({ ...row, ...details });
+    if (error?.code === '23503' && details?.folder_id) {
+      // Its folder was deleted in the meantime: back without one.
+      details = { ...details, folder_id: null };
+      ({ error } = await table.insert({ ...row, ...details }));
+    }
     if (!error || error.code === '23505') {
-      setSaved(true);
+      setSavedState(article.id, true, { ...toClipping(article), ...details });
       return true;
     }
     if (error.message.includes('SAVED_LIMIT_REACHED')) {
@@ -95,7 +109,7 @@ export function useArticleActions(article: FeedArticle, userId: string | null) {
     }
     showToast({ type: 'error', title: s.saveFailed, message: errorText(error, t) });
     return false;
-  }, [userId, article.id, setSaved, showToast, openSaved, s, t]);
+  }, [userId, article, showToast, openSaved, s, t]);
 
   const toggleSave = async () => {
     if (!userId) {
@@ -107,16 +121,18 @@ export function useArticleActions(article: FeedArticle, userId: string | null) {
 
     if (saved) {
       setSaved(false);
-      const { error } = await createClient()
+      const { data: kept, error } = await createClient()
         .from('saved_articles')
         .delete()
         .eq('user_id', userId)
-        .eq('article_id', article.id);
+        .eq('article_id', article.id)
+        .select('folder_id, is_read, saved_at')
+        .maybeSingle();
       if (error) {
         setSaved(true);
         showToast({ type: 'error', title: s.removeFailed, message: errorText(error, t) });
       } else {
-        showToast({ type: 'success', title: s.removed, action: { label: t.common.undo, onClick: () => void save() } });
+        showToast({ type: 'success', title: s.removed, action: { label: t.common.undo, onClick: () => void save(kept ?? undefined) } });
       }
     } else {
       // Shown as saved at once (the quill's stamp plays now); put back if the database says no.

@@ -51,14 +51,19 @@ const readHour = () => new Date().getHours();
 /** Prints the page as the chosen edition: the class on <html> and the browser bar's colour. */
 function applyTheme(resolved: ResolvedTheme) {
   const root = document.documentElement;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    if (meta.getAttribute('content') !== THEME_COLORS[resolved]) meta.setAttribute('content', THEME_COLORS[resolved]);
+  });
+  // Already printed in this edition by THEME_SCRIPT (every page load): the switch below restyles the whole page twice.
+  const other = resolved === 'dark' ? 'light' : 'dark';
+  if (root.classList.contains(resolved) && !root.classList.contains(other) && root.style.colorScheme === resolved) return;
   // Switch editions in one stroke, without every colour fading at its own pace.
   const still = document.createElement('style');
   still.textContent = '*,*::before,*::after{transition:none!important}';
   document.head.appendChild(still);
-  root.classList.remove(resolved === 'dark' ? 'light' : 'dark');
+  root.classList.remove(other);
   root.classList.add(resolved);
   root.style.colorScheme = resolved;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', THEME_COLORS[resolved]));
   void getComputedStyle(document.body).opacity;
   window.setTimeout(() => still.remove(), 1);
 }

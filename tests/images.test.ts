@@ -87,6 +87,27 @@ describe('accent ink', () => {
   });
 });
 
+describe('Engadget photos', () => {
+  const original = 'https://www.engadget.com/img/gallery/a-new-phone/l-intro-1766000000.jpg';
+  it('asks for the small copies the site keeps, never the full original for a thumbnail', () => {
+    assert.equal(sizedImageUrl(original, 320), 'https://www.engadget.com/img/gallery/a-new-phone/intro-1766000000.sm.webp');
+    assert.equal(sizedImageUrl(original.replace('l-intro', 'intro'), 640), 'https://www.engadget.com/img/gallery/a-new-phone/intro-1766000000.webp');
+    assert.equal(sizedImageUrl(original, 1200), original);
+  });
+});
+
+describe('photos that were sent at full size', () => {
+  it('writes out an encoded NY Post address, so its server resizes', () => {
+    const src = 'https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2Fa-photo.jpg?w%3D1024';
+    assert.equal(sizedImageUrl(src, 320), 'https://nypost.com/wp-content/uploads/sites/2/2026/12/a-photo.jpg?w=320');
+    assert.match(imageSrcSet(src, 320)!, /a-photo\.jpg\?w=160 160w/);
+    assert.equal(canResizeImage(src), true);
+  });
+  it('asks MarketWatch for a width', () => {
+    assert.equal(sizedImageUrl('https://images.mktw.net/im-728692', 320), 'https://images.mktw.net/im-728692?width=320');
+  });
+});
+
 describe('imageSrcSet', () => {
   it('offers sizes up to the largest width asked for', () => {
     const set = imageSrcSet('https://deadline.com/wp-content/uploads/2026/11/a.jpg', 800)!;

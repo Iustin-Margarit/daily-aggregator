@@ -21,7 +21,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <MottoRibbon />
       </header>
 
-      <main id="main" className="container flex flex-1 justify-center py-8 sm:py-10">
+      <main id="main" className="container flex flex-1 items-start justify-center py-8 sm:py-10">
         <div className="card-paper grid w-full min-w-0 max-w-5xl grid-cols-1 overflow-hidden md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           {/* The reader of 1897 and what an account gives you. */}
           <aside className="hidden flex-col gap-6 bg-panel/60 p-8 md:flex lg:p-10">
@@ -41,13 +41,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                   </span>
                   <div>
                     <p className="font-display text-[1.08rem] font-semibold leading-tight">{title}</p>
-                    <p className="text-[0.92rem] leading-snug text-muted-foreground">{text}</p>
+                    <p className="text-balance text-[0.92rem] leading-snug text-muted-foreground">{text}</p>
                   </div>
                 </li>
               ))}
             </ul>
           </aside>
-          <div className="min-w-0 px-5 py-9 min-[400px]:px-6 sm:px-10 lg:px-14">{children}</div>
+          <div className="flex min-w-0 flex-col justify-center px-5 py-9 min-[400px]:px-6 sm:px-10 lg:px-14">{children}</div>
         </div>
       </main>
     </div>

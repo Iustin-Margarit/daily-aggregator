@@ -1,31 +1,97 @@
-# The Daily Aggregator
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/nameplate-night.webp">
+    <img src="docs/readme/nameplate-day.webp" alt="The Daily Aggregator: All the news that fits your interests" width="100%">
+  </picture>
+</h1>
 
-**All the news that fits your interests.** A personalized news aggregator laid out like an
-old-school broadsheet: the latest headlines from 30+ publishers, filtered by the sections you
-care about.
+<p align="center">
+  A personalized news aggregator laid out like an old-school broadsheet:<br>
+  the latest headlines from dozens of newspapers, filtered by the sections you care about.
+</p>
 
-**Read it live: [daily-aggregator.vercel.app](https://daily-aggregator.vercel.app)**, no account needed.
+<p align="center">
+  <b><a href="https://daily-aggregator.vercel.app">Read today's paper</a></b> (free, no account needed)
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/street.gif" width="100%" alt="The paper-theatre street at night, moving: gas lamps flicker and moths circle them, a hansom cab trots past, a newsboy waves the evening paper and passers-by stroll along the railings">
+  <br>
+  <i>The street at the foot of the front page, in the night edition: cut-out engravings on a paper stage, all in CSS.</i>
+</p>
+
+<p align="center">
+  <a href="#the-stack">The stack</a> ·
+  <a href="#inside-the-paper">Inside the paper</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start-about-10-minutes-no-docker">Quick start</a> ·
+  <a href="#deploying-supabase-cloud--vercel">Deploying</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
+## The stack
+
+<p align="center">
+  <a href="https://nextjs.org"><img src="docs/readme/stack-nextjs.webp" width="155" alt="Next.js 16: every page printed on the server"></a>
+  <a href="https://react.dev"><img src="docs/readme/stack-react.webp" width="155" alt="React 19: answers every press"></a>
+  <a href="https://www.typescriptlang.org"><img src="docs/readme/stack-typescript.webp" width="155" alt="TypeScript: no misprints, strict types"></a>
+  <a href="https://tailwindcss.com"><img src="docs/readme/stack-tailwind.webp" width="155" alt="Tailwind CSS 4: ink, rules and columns"></a>
+  <br>
+  <a href="https://supabase.com"><img src="docs/readme/stack-supabase.webp" width="155" alt="Supabase: Postgres and Google sign-in"></a>
+  <a href="https://vercel.com"><img src="docs/readme/stack-vercel.webp" width="155" alt="Vercel: keeps the paper in the air"></a>
+  <a href=".github/workflows/check.yml"><img src="docs/readme/stack-actions.webp" width="155" alt="GitHub Actions: checks every change"></a>
+  <a href="lib/ingestion"><img src="docs/readme/stack-rss.webp" width="155" alt="RSS and Atom: news from about 50 feeds"></a>
+</p>
+
+| Part | Made with |
+|---|---|
+| **Pages** | Next.js 16 (App Router), React 19 and TypeScript |
+| **Look** | Tailwind CSS 4, Radix UI for the menus and dialogs, Lucide icons, public-domain engravings ([credits](docs/ASSETS.md)) |
+| **Data** | Supabase: Postgres with Row Level Security, and Auth with Google sign-in |
+| **News** | RSS and Atom feeds, read with fast-xml-parser |
+| **Running it** | Vercel (hosting, a daily cron job, analytics), all on free plans |
+| **Checks** | Type check, ESLint and Node's own test runner, on every push with GitHub Actions |
+
+## Inside the paper
 
 ![The front page in the morning edition: the blackletter masthead with a pocket watch and tonight's moon, the section ribbon, and the lead story beside the latest dispatches](docs/screenshots/feed.jpg)
 
-![The paper-theatre street at night, moving: gas lamps flicker and moths circle them, a hansom cab trots past, a newsboy waves the evening paper and passers-by stroll along the railings](docs/screenshots/street.gif)
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/quick-read.jpg"><img src="docs/screenshots/quick-read.jpg" alt="A story open in the quick-read card over the front page"></a><br><i>Quick read: a story opens over the page</i></td>
+    <td align="center" width="50%"><a href="docs/screenshots/sections.jpg"><img src="docs/screenshots/sections.jpg" alt="The Sections page: eight engraved postage stamps"></a><br><i>Eight sections, one stamp each</i></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/saved.jpg"><img src="docs/screenshots/saved.jpg" alt="The Saved page with four stories and a folder called Weekend reading"></a><br><i>Saved stories, with folders</i></td>
+    <td align="center" width="50%"><a href="docs/screenshots/admin.jpg"><img src="docs/screenshots/admin.jpg" alt="The Newsroom dashboard: readers, stories, feeds and recent fetches"></a><br><i>The Newsroom, for admins</i></td>
+  </tr>
+</table>
 
-*The street at the foot of the front page, in the night edition: cut-out engravings on a paper stage, all in CSS.*
-
-More screenshots: [quick read](docs/screenshots/quick-read.jpg) · [night edition](docs/screenshots/feed-dark.jpg) ·
-[saved stories](docs/screenshots/saved.jpg) · [sections](docs/screenshots/sections.jpg) ·
-[phone](docs/screenshots/mobile.jpg) · [newsroom dashboard](docs/screenshots/admin.jpg)
-
-Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS 4** and **Supabase**
-(Postgres, Auth).
+<table>
+  <tr>
+    <td align="center" width="64%"><a href="docs/screenshots/feed-dark.jpg"><img src="docs/screenshots/feed-dark.jpg" alt="The front page in the night edition, down to the street banner"></a><br><i>The night edition</i></td>
+    <td align="center" width="36%"><a href="docs/screenshots/mobile.jpg"><img src="docs/screenshots/mobile.jpg" alt="The night edition on a phone"></a><br><i>On a phone</i></td>
+  </tr>
+</table>
 
 ## Features
+
+- **One front page for everyone**: the story most papers carry leads, then the latest dispatches and every section in brief.
+- **Quick read**: a story opens over the page, with the same news from other papers under it.
+- **No sign-up wall**: read, search, save stories and change the settings without an account.
+- **Morning and night editions**, or by the clock.
+- **Your paper**: hide a story, mute a newspaper or a word, sort saved stories into folders.
+- **Made for the keyboard too**: j and k to move, Enter to open, s to save.
+
+<details>
+<summary><b>Every feature, in detail</b></summary>
 
 **Reading**
 - **One front page for everyone** (`/`): the lead story (the World or Technology news that the most
   papers carry right now, else the newest with a photo) beside "Latest dispatches" (ten one-line
   headlines), then every section in brief (a photo story, four headlines, "All World news"). 8 sections
-  from 47 RSS sources, refreshed every hour; the Newsroom switches any of them on or off.
+  from about 50 RSS sources, refreshed every hour; the Newsroom switches any of them on or off.
 - **Quick read**: pressing a headline opens the story in a sheet over the page (a framed page in the
   middle on a computer, the whole screen on a phone) with the photo, the headline, "Read the full
   report" right under it, the summary, Save and Share, and at its foot the same news from other papers
@@ -83,6 +149,8 @@ Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS 4** and 
   utility classes (`.headline`, `.kicker`, `.paper-box`, `.news-grid`, ...) in
   [`styles/globals.css`](styles/globals.css).
 
+</details>
+
 ## Quick start (about 10 minutes, no Docker)
 
 **You need:** Node.js 22.12+ (any current LTS: 22, 24 or 26), the
@@ -114,6 +182,9 @@ dev project; change the ref in them to yours.
 
 ## Deploying (Supabase cloud + Vercel)
 
+<details>
+<summary><b>Step by step</b></summary>
+
 1. **Create a Supabase project** at [supabase.com](https://supabase.com) (the free tier is fine).
 2. **Push the schema** from this folder:
    ```bash
@@ -133,6 +204,8 @@ dev project; change the ref in them to yours.
    production domain automatically; set `NEXT_PUBLIC_SITE_URL` only for a custom domain.
 5. Sign in on the deployed site, then promote yourself: run
    `select public.promote_to_admin('you@example.com');` in the Supabase SQL editor.
+
+</details>
 
 ### Keeping the news fresh
 
@@ -198,7 +271,8 @@ What the app does to keep readers and the server safe:
 - **Only the APIs the app uses are on**: the GraphQL endpoint is switched off.
 - **Dependencies**: `npm audit --omit=dev` is clean. GitHub's Dependabot alerts report known vulnerabilities; updates are applied by hand and tested before they are committed.
 
-### Checklist before going live
+<details>
+<summary><b>Checklist before going live</b></summary>
 
 - [ ] Supabase: **Google** on and **Email** off, **Site URL** and **Redirect URLs** point at your domain.
 - [ ] The schema came from `supabase db push --remote` (that is what creates the database rules). In
@@ -210,6 +284,8 @@ What the app does to keep readers and the server safe:
 - [ ] If a project's keys were ever shared or committed, rotate them in *Project Settings > API Keys*.
 - [ ] Optional: in *Authentication > Rate Limits*, keep the defaults or lower them; enable CAPTCHA
       in *Authentication > Attack Protection* if you get spam sign-ups.
+
+</details>
 
 ## How it works
 
@@ -234,7 +310,8 @@ RSS / Atom feeds ──> lib/ingestion (fetch, parse, normalize, dedupe, find im
 - **Auth**: Supabase Auth with `@supabase/ssr` cookies. The proxy (`proxy.ts`) refreshes the session and
   protects private pages. `/auth/callback` (PKCE) completes Google sign-in.
 
-### Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 app/                     routes (App Router)
@@ -250,6 +327,8 @@ scripts/                 ingest.ts, make-admin.ts
 supabase/                config, migrations
 tests/                   unit tests (node:test)
 ```
+
+</details>
 
 ## Scripts
 

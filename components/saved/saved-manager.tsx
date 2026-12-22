@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { FolderDialog } from '@/components/saved/folder-dialog';
 import type { SavedBackend } from '@/components/saved/saved-backend';
@@ -58,6 +58,9 @@ export function SavedManager({ backend, initialArticles, initialFolders, initial
 
   const viewRef = useRef(view);
 
+  // Saved or removed elsewhere while this page is open (the sheet over it, another tab): the list follows.
+  useEffect(() => backend.watch((change) => setArticles(change)), [backend]);
+
   // Keep the URL in sync. This runs in event handlers, never inside a state
   // updater: Next.js listens to history changes and must not be updated mid-render.
   const updateView = useCallback((patch: Partial<SavedView>) => {
@@ -110,7 +113,7 @@ export function SavedManager({ backend, initialArticles, initialFolders, initial
     async (removed: SavedArticle) => {
       const { error } = await backend.restore(removed);
       if (error) return fail(w.restoreFailed, error);
-      setArticles((list) => [...list, removed]);
+      setArticles((list) => (list.some((a) => a.article_id === removed.article_id) ? list : [...list, removed]));
     },
     [backend, fail, w],
   );
@@ -192,7 +195,8 @@ export function SavedManager({ backend, initialArticles, initialFolders, initial
   const showSearch = inView.length >= SEARCH_FROM || view.q !== '';
 
   return (
-    <div className="container py-5 sm:py-8">
+    // As tall as the screen, like its proof (SavedProof), so the footer does not jump when the stories arrive.
+    <div className="container min-h-[calc(100svh-4rem)] py-5 sm:py-8">
       {/* A compact title row, so the stories start high on a phone: the quill and the title. */}
       <header className="flex items-center gap-3 sm:gap-4">
         <Engraving name="quill" className="h-11 w-auto max-w-[2.75rem] shrink-0 sm:h-14 sm:max-w-[3.5rem]" />
@@ -332,7 +336,7 @@ export function SavedManager({ backend, initialArticles, initialFolders, initial
 
       {/* Visitors: one line under their stories on where they are kept, and the way to keep them everywhere. */}
       {guest && (
-        <p className="mt-10 border-t border-dashed border-rule/45 pt-5 text-pretty text-center text-[0.95rem] italic text-muted-foreground">
+        <p className="mt-10 border-t border-dashed border-rule/45 pt-5 text-balance text-center text-[0.95rem] italic text-muted-foreground">
           {rich(w.guestNote, {
             login: (
               <Link

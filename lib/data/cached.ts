@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import type { Database } from '@/lib/database.types';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/env';
 import { FRONT_PAGE_ARGS, type FrontRow } from '@/lib/front-page';
-import type { Category } from '@/lib/types';
+import type { AlsoReported, Category } from '@/lib/types';
 
 /*
  * What every visitor sees alike, kept by Next.js between requests so a page does not ask the
@@ -51,6 +51,17 @@ export const getPapers = unstable_cache(
   },
   ['papers'],
   { tags: [LISTS_TAG], revalidate: 3600 },
+);
+
+/** The other papers' versions of the lead, for a visitor without mutes (with the front page below). */
+export const getPlainAlsoReported = unstable_cache(
+  async (articleId: string, limit: number): Promise<AlsoReported[]> => {
+    const { data, error } = await anonClient().rpc('get_also_reported', { p_article_id: articleId, p_limit: limit });
+    if (error) throw new Error(`Could not load also reported by: ${error.message}`);
+    return (data ?? []) as AlsoReported[];
+  },
+  ['front-also-reported'],
+  { tags: [STORIES_TAG], revalidate: 300 },
 );
 
 /** The front page for a visitor without mutes (every section). */
