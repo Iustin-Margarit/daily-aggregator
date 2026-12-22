@@ -7,7 +7,6 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ArticleActionsBar } from '@/components/article/article-actions-bar';
 import { ArticleImage } from '@/components/articles/article-image';
 import { BylineRow } from '@/components/articles/byline';
-import { CategoryBadge } from '@/components/articles/category-badge';
 import { DropCap } from '@/components/articles/drop-cap';
 import { Ornament } from '@/components/site/ornament';
 import { TimeAgo } from '@/components/site/time-ago';
@@ -16,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toastWasJustPressed } from '@/components/ui/toast';
 import { getCategoryStyle } from '@/lib/category-styles';
+import { sectionText } from '@/lib/i18n';
 import { formatReadingTime } from '@/lib/format';
 import { fromClipping, guestClippingBySlug, subscribeGuestClippings } from '@/lib/guest-clippings';
 import { useI18n } from '@/lib/i18n/client';
@@ -244,17 +244,16 @@ function Sheet({
                     alt=""
                     category={story.category_name}
                     width={1200}
-                    sizes="(min-width: 640px) 42.5rem, 100vw"
+                    sizes="(min-width: 640px) 45rem, 100vw"
                     eager
                     // Never more than about a third of the screen, so the headline and the summary show on opening.
                     className="aspect-video max-h-[min(34vh,20rem)] w-full"
                   />
                 </div>
-                <div className="mt-4">
-                  <CategoryBadge name={story.category_name} />
-                </div>
-                <DialogPrimitive.Title className="headline mt-2 text-balance text-[1.6rem] sm:text-[2rem]">{title}</DialogPrimitive.Title>
-                <BylineRow className="mt-2 gap-y-0.5">
+                <DialogPrimitive.Title className="headline mt-4 text-pretty text-[1.65rem] sm:mt-5 sm:text-[2.1rem]">{title}</DialogPrimitive.Title>
+                <BylineRow className="mt-2.5 gap-y-0.5">
+                  {/* The section leads the byline, as under the front page's stories. */}
+                  <span className="font-semibold uppercase tracking-[0.1em] text-(--section)">{sectionText(t, style.key, story.category_name).name}</span>
                   {author && <>{fmt(t.story.by, { author })}</>}
                   <Link href={paperPath(story.source_name)} className="font-medium text-foreground/80 underline-offset-4 hover:underline">
                     {paperByline(story.source_name)}
@@ -274,7 +273,7 @@ function Sheet({
                 )}
 
                 {summary ? (
-                  <DropCap text={summary} className="news-text mt-5 text-[1.1rem] leading-relaxed text-foreground/90" />
+                  <DropCap text={summary} className="mt-5 text-[1.12rem] leading-relaxed text-foreground/90" />
                 ) : (
                   <p className="mt-5 italic text-muted-foreground">{t.article.noSummary}</p>
                 )}

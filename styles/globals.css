@@ -2228,7 +2228,7 @@ article:focus-within .photo-plate::after,
 @media (min-width: 640px) {
   .quick-read {
     --qr-gap-y: clamp(0.75rem, 4.5dvh, 2.75rem);
-    width: min(42.5rem, 100vw - 3rem);
+    width: min(45rem, 100vw - 3rem);
     height: min(100dvh - 2 * var(--qr-gap-y), 68rem);
     margin: auto;
     border: 3px double hsl(var(--rule) / 0.75);
@@ -2250,6 +2250,29 @@ article:focus-within .photo-plate::after,
     animation-name: sheet-rise;
   }
 }
+/* The card is a page of the same paper: cut edges of a few more sheets under it, its sides browned in the empty margin only. */
+@media (min-width: 640px) {
+  .quick-read {
+    --browned: linear-gradient(90deg, rgb(128 80 30 / 0.2), transparent 1.75rem, transparent calc(100% - 1.75rem), rgb(128 80 30 / 0.2));
+    background-image: var(--browned), var(--paper-texture);
+    background-size:
+      100% 100%,
+      512px 512px;
+    background-blend-mode: normal, multiply;
+  }
+  .dark .quick-read {
+    --browned: linear-gradient(90deg, rgb(4 6 12 / 0.3), transparent 1.75rem, transparent calc(100% - 1.75rem), rgb(4 6 12 / 0.3));
+  }
+  /* 14 px of edges outside the card's 3 px border (as .sheet::before). */
+  .quick-read::before {
+    content: '';
+    position: absolute;
+    inset: -17px;
+    border: 28px solid transparent;
+    border-image: var(--sheet-edges) 56 / 28px round;
+    pointer-events: none;
+  }
+}
 /* A wheel or a swipe on the bar scrolls nothing (the page underneath stays put). */
 .quick-read-bar {
   touch-action: none;
@@ -2260,13 +2283,38 @@ article:focus-within .photo-plate::after,
   position: absolute;
   inset-inline: 0;
   top: 100%;
-  height: 0.9rem;
-  background: linear-gradient(hsl(var(--card) / 0.92), hsl(var(--card) / 0));
+  height: 0.6rem;
+  background: linear-gradient(hsl(var(--rule) / 0.1), transparent);
   pointer-events: none;
 }
+/* A slim brass scrollbar straight on the paper, clear of the frame. With a mouse, where the browser allows it, also
+   without arrows; touch screens keep their own, which takes no room. */
 .quick-read-scroller {
-  scrollbar-width: thin;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+@media (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    .quick-read-scroller {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: 12px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+        margin-block: 8px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-left-width: 2px;
+        border-right-width: 5px;
+        border-radius: 6px;
+        background: var(--scroll-thumb) content-box;
+      }
+    }
+  }
 }
 /* The two lists at the sheet's foot, when they arrive. */
 .sheet-extras {

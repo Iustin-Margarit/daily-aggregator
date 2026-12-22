@@ -130,7 +130,7 @@ export function ArticleActionsBar({ article, userId, onHidden }: { article: Feed
   const divider = <ActionDivider className="hidden sm:block" />;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-1 border-y border-rule/30 py-1">
+    <div className="flex flex-wrap items-center gap-x-1 border-t border-rule/30 pt-1">
       <SaveButton saved={saved} disabled={busy} onToggle={toggleSave} />
       {divider}
       <ShareButton onShare={share} />

@@ -288,10 +288,10 @@ function ClockHands() {
         <circle cx="50" cy={SUB.cy} r="0.95" />
       </g>
       <g className="clock-hand" style={handStyle(hours * 30)}>
-        <BreguetHand ring={20.5} size={2.8} tip={29} width={1.9} />
+        <BreguetHand ring={20.5} size={3} tip={29} width={2.7} />
       </g>
       <g className="clock-hand" style={handStyle(minutes * 6)}>
-        <BreguetHand ring={33.5} size={2.1} tip={45} width={1.4} />
+        <BreguetHand ring={33.5} size={2.3} tip={45} width={2.1} />
       </g>
       <circle cx="50" cy="50" r="2.2" />
     </>
