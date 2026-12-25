@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { FolderDialog } from '@/components/saved/folder-dialog';
 import type { SavedBackend } from '@/components/saved/saved-backend';
 import { SavedItem } from '@/components/saved/saved-item';

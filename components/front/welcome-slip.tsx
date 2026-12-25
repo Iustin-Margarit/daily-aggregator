@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n/client';
 import { LOGIN_PATH, SECTIONS_PATH } from '@/lib/routes';

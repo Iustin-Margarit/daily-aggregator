@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { PageHeader } from '@/components/site/page-header';
 import { ScrollDivider } from '@/components/site/scroll-divider';
 import { Engraving } from '@/components/site/engraving';

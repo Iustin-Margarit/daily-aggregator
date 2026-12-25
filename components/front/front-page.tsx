@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { after } from 'next/server';
 import { ArticleCard } from '@/components/articles/article-card';
 import { FirstPrinting } from '@/components/front/first-printing';
@@ -45,13 +45,12 @@ export async function FrontPageContent({ account }: { account?: string }) {
   // A visitor without mutes sees what every such visitor sees: kept between
   // requests (lib/data/cached.ts). An account (hidden stories, its own mutes) or a visitor's mutes: read live.
   const plain = !userId && noGuestMutes(guestMutes);
-  const live = () =>
-    supabase.rpc('get_front_page', { ...FRONT_PAGE_ARGS, ...mutedArgs(guestMutes), ...hiddenArgs(guestMutes) });
+  // A failure is not asked again at once: that only adds to a struggling database's work.
   const storiesPromise = plain
     ? getPlainFrontPage()
         .then((data) => ({ data, error: null }))
-        .catch(live)
-    : live();
+        .catch((error: Error) => ({ data: null, error }))
+    : supabase.rpc('get_front_page', { ...FRONT_PAGE_ARGS, ...mutedArgs(guestMutes), ...hiddenArgs(guestMutes) });
   const [{ data: rows, error }, papers, onThisDay] = await Promise.all([storiesPromise, getPapers().catch(() => null), onThisDayPromise]);
   if (error) console.error('[front] could not load the stories:', error.message);
   const stories = (rows ?? []) as FrontRow[];

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { AlertTriangle, CheckCircle2, CircleSlash, Loader2, XCircle, type LucideIcon } from 'lucide-react';
 import { TimeAgo } from '@/components/site/time-ago';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

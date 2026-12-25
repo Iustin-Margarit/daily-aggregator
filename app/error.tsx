@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { useEffect } from 'react';
 import { EmptyState } from '@/components/site/empty-state';
 import { Button } from '@/components/ui/button';

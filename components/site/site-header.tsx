@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { usePathname, useRouter } from 'next/navigation';
 import { accentVariables } from '@/lib/colors';
 import { stayOnCurrentPage } from '@/lib/current-page';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { useRouter } from 'next/navigation';
 import { previousAppPath } from '@/components/site/navigation-tracker';
 import { Ornament } from '@/components/site/ornament';

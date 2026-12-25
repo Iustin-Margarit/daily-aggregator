@@ -11,7 +11,7 @@ export function canIngest(): boolean {
 
 /**
  * Refreshes the news in the background when the last run is older than
- * INGESTION_INTERVAL_MINUTES (default 60). Called with `after()` from the feed
+ * INGESTION_INTERVAL_MINUTES (default 240). Called with `after()` from the feed
  * page, so the app keeps itself up to date even without a cron job.
  */
 export async function refreshNewsIfStale(options: { force?: boolean } = {}): Promise<void> {
