@@ -28,7 +28,7 @@ export function pageWindow(page: number, lead: boolean): { limit: number; offset
  * Arguments for the get_feed RPC for one page (1-based). No sections = every section.
  * `mutes`: a visitor's muted newspapers and words (signed-in readers' lists are in the database).
  */
-export function feedRpcArgs(filters: FeedFilters, page: number, asOf: string, mutes?: GuestMutes) {
+export function feedRpcArgs(filters: FeedFilters, page: number, mutes?: GuestMutes) {
   const { limit, offset } = pageWindow(page, hasLeadPage(filters));
   return {
     p_category_ids: filters.categoryIds.length ? filters.categoryIds : undefined,
@@ -36,7 +36,6 @@ export function feedRpcArgs(filters: FeedFilters, page: number, asOf: string, mu
     p_search: filters.search || undefined,
     p_limit: limit,
     p_offset: offset,
-    p_as_of: asOf,
     ...mutedArgs(mutes),
     ...hiddenArgs(mutes),
   };
@@ -89,33 +88,14 @@ export function sectionFromSlug(categories: Category[], slug: string): Category 
   return categories.find((c) => sectionSlug(c.name) === name);
 }
 
-/** The moment a list was opened, kept in its page links (page 2 on), in seconds. */
-const AS_OF = 'as-of';
-/** Older than this, a page link prints the list as it is now. */
-const AS_OF_KEPT = 6 * 60 * 60;
-
-/**
- * The moment a list is printed as of, in seconds. Page 1 is always now; its links carry the moment on, so stories
- * fetched while the reader turns the pages do not push others over the edge and print them twice.
- */
-export function listMoment(params: SearchParams, page: number, now: number = Math.floor(Date.now() / 1000)): number {
-  const kept = Number(firstParam(params[AS_OF]));
-  return page > 1 && Number.isInteger(kept) && kept <= now && kept > now - AS_OF_KEPT ? kept : now;
-}
-
-/** A list's query with the moment it is printed as of, for its page links. */
-export function queryAsOf(query: Record<string, string>, moment: number): Record<string, string> {
-  return { ...query, [AS_OF]: String(moment) };
-}
-
 /**
  * One page of a list: the list's own address and query (`/latest?topics=all`,
- * `/search?q=storm`) with ?page=N added from page 2 on.
+ * `/search?q=storm`) with ?page=N added from page 2 on. One address per page, always the same: a time stamp in it
+ * (tried in December 2026) gave crawlers endless new addresses to fetch.
  */
 export function pageHref(path: string, query: Record<string, string>, page: number): string {
   const params = new URLSearchParams(query);
   if (page > 1) params.set('page', String(page));
-  else params.delete(AS_OF);
   const text = params.toString();
   return text ? `${path}?${text}` : path;
 }

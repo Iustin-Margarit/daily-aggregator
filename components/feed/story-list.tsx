@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { ArticleCard, type StoryVariant } from '@/components/articles/article-card';
 import { PageTurn } from '@/components/feed/page-turn';
 import { Pagination } from '@/components/feed/pagination';
@@ -65,7 +65,7 @@ function GridFiller({ gaps, next, href, i18n: { t, fmt } }: { gaps: { two: numbe
         </>
       )}
       {href && (
-        <Link href={href} scroll={false} className="group/read mt-4 inline-flex items-center gap-2.5 font-display text-[1.05rem] font-semibold text-(--brass-ink) hover:text-foreground">
+        <Link href={href} scroll={false} rel="nofollow" className="group/read mt-4 inline-flex items-center gap-2.5 font-display text-[1.05rem] font-semibold text-(--brass-ink) hover:text-foreground">
           {next ? fmt(t.feed.turnTo, { n: next }) : t.feed.backToPage1}
           <Ornament name="fist" className="fist-poke h-[1rem] [--ornament-ink:currentColor]" />
         </Link>

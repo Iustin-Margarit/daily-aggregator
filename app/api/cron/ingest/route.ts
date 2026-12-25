@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { STORIES_TAG } from '@/lib/data/cached';
 import { after, NextResponse, type NextRequest } from 'next/server';
-import { getRetentionDays } from '@/lib/env';
+import { getCronIntervalMinutes, getRetentionDays } from '@/lib/env';
 import { claimIngestionRun, runIngestion, skippedRun } from '@/lib/ingestion/run';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -24,6 +24,7 @@ function isAuthorized(request: NextRequest, secret: string): boolean {
  * and the call is answered at once (202 `started`, or 200 `skipped` when a run is already going);
  * the run itself finishes after the response (`after`, inside maxDuration) and is logged in
  * ingestion_runs, which the Newsroom shows. `?wait=1` answers when the run ends, with its summary.
+ * A call too soon after the last fetch (lib/env.ts, getCronIntervalMinutes) is skipped, however often a cron service calls.
  */
 async function handler(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -39,7 +40,7 @@ async function handler(request: NextRequest) {
     return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server.' }, { status: 503 });
   }
 
-  const options = { trigger: 'cron' as const, retentionDays: getRetentionDays() };
+  const options = { trigger: 'cron' as const, retentionDays: getRetentionDays(), minIntervalMinutes: getCronIntervalMinutes() };
   const wait = request.nextUrl.searchParams.get('wait') === '1';
   const noStore = { 'Cache-Control': 'no-store' };
 

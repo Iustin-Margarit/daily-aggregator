@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { Engraving } from '@/components/site/engraving';
 import { useI18n } from '@/lib/i18n/client';
 import { siteConfig } from '@/lib/site';

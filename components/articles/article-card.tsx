@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { ArticleImage, GRID_SIZES } from '@/components/articles/article-image';
 import { BylineRow } from '@/components/articles/byline';
 import { CategoryBadge } from '@/components/articles/category-badge';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { EmptyState } from '@/components/site/empty-state';
 import { Button } from '@/components/ui/button';
 import { getI18n } from '@/lib/i18n/server';

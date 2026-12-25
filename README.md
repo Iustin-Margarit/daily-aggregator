@@ -91,7 +91,7 @@
 - **One front page for everyone** (`/`): the lead story (the World or Technology news that the most
   papers carry right now, else the newest with a photo) beside "Latest dispatches" (ten one-line
   headlines), then every section in brief (a photo story, four headlines, "All World news"). 8 sections
-  from about 50 RSS sources, refreshed every hour; the Newsroom switches any of them on or off.
+  from about 50 RSS sources, refreshed every four hours; the Newsroom switches any of them on or off.
 - **Quick read**: pressing a headline opens the story in a sheet over the page (a framed page in the
   middle on a computer, the whole screen on a phone) with the photo, the headline, "Read the full
   report" right under it, the summary, Save and Share, and at its foot the same news from other papers
@@ -213,8 +213,8 @@ Any one of these is enough:
 
 | Option | How |
 |---|---|
-| **Automatic (default)** | When someone opens the paper and the last fetch is older than `INGESTION_INTERVAL_MINUTES` (60), a fetch runs in the background. |
-| **cron-job.org (free)** | An hourly job (for example at :15) that calls `GET https://your-app/api/cron/ingest` with the header `Authorization: Bearer <CRON_SECRET>`. The endpoint takes the run lock and answers at once (cron-job.org gives up after 30 s); the run finishes in the background. |
+| **Automatic (default)** | When someone opens the paper and the last fetch is older than `INGESTION_INTERVAL_MINUTES` (240), a fetch runs in the background. |
+| **cron-job.org (free)** | Not needed, for sites with few visits: a job every four hours that calls `GET https://your-app/api/cron/ingest` with the header `Authorization: Bearer <CRON_SECRET>`. The endpoint takes the run lock and answers at once (cron-job.org gives up after 30 s); the run finishes in the background. Calls sooner than `INGESTION_INTERVAL_MINUTES` after the last fetch are skipped. |
 | **Vercel Cron** | [`vercel.json`](vercel.json) calls `/api/cron/ingest` daily (the Hobby plan limit), as a backup. Vercel sends `CRON_SECRET` automatically. |
 | **GitHub Actions** | [`.github/workflows/news-ingestion.yml`](.github/workflows/news-ingestion.yml) is run by hand (*Run workflow*; it has no schedule). Add the repository secrets `APP_URL` and `CRON_SECRET`. |
 | **Manual** | Admin dashboard > *Fetch news now*, or `npm run ingest`. |
@@ -229,8 +229,8 @@ Anything else can call the endpoint too:
   Each run writes to Postgres, which also keeps the **free Supabase project from pausing** (Supabase
   pauses free projects after a week without activity). Set `CRON_SECRET` in Vercel, or the cron is
   refused and nothing touches the database.
-- Between cron runs the paper refreshes itself when people open the front page (at most hourly,
-  `INGESTION_INTERVAL_MINUTES`); an external cron service (cron-job.org) can fetch every hour.
+- Between cron runs the paper refreshes itself when people open it (at most every four hours,
+  `INGESTION_INTERVAL_MINUTES`), so no other cron service is needed.
 - **The database never fills up**: every full fetch deletes unsaved articles older than
   `ARTICLE_RETENTION_DAYS` (30) and fetch logs older than 60 days. A month of news from 48 feeds is
   roughly 34,000 short rows (about 100 MB), well under the free 500 MB.

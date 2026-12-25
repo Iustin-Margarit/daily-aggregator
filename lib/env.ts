@@ -21,12 +21,24 @@ export function getServiceRoleKey(): string | null {
   return process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || null;
 }
 
+/** Every four hours: often enough for the paper, and well inside the free plans. */
+export const DEFAULT_REFRESH_MINUTES = 240;
+
 /** Minutes between automatic background refreshes triggered by feed visits. 0 disables them. */
 export function getAutoRefreshMinutes(): number {
   const raw = process.env.INGESTION_INTERVAL_MINUTES;
-  if (raw === undefined || raw === '') return 60;
+  if (raw === undefined || raw === '') return DEFAULT_REFRESH_MINUTES;
   const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value >= 0 ? value : 60;
+  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_REFRESH_MINUTES;
+}
+
+/**
+ * The least minutes between two scheduled fetches, however often the cron address is called: the same interval, less
+ * ten minutes so a job set to exactly that interval is never a moment too early. With the visits' refresh switched
+ * off (0) the default interval counts.
+ */
+export function getCronIntervalMinutes(): number {
+  return Math.max((getAutoRefreshMinutes() || DEFAULT_REFRESH_MINUTES) - 10, 1);
 }
 
 /** Days an unsaved article is kept before the cleanup step deletes it. */

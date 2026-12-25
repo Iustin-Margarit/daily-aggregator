@@ -246,7 +246,7 @@ const en = {
     everySection: 'Every section, freshest first.',
     stories: 'Stories',
     endTitle: 'That is the end of today’s edition.',
-    endNote: 'Even the office cat has nodded off. Fresh stories arrive every hour.',
+    endNote: 'Even the office cat has nodded off. Fresh stories arrive every few hours.',
     catAlt: 'A tabby cat asleep on a red cushion (Théophile Steinlen, 1909)',
     continued: 'Continued',
     onPage: 'on page {n}',
@@ -268,7 +268,7 @@ const en = {
     nothingAbout: 'Nothing in the paper about “{q}”',
     nothingAboutNote: 'Try different words, a longer time range or more sections.',
     noStories: 'No stories for these filters',
-    noStoriesNote: 'There is nothing recent here yet. New stories arrive every hour.',
+    noStoriesNote: 'There is nothing recent here yet. New stories arrive every few hours.',
     pageN: 'Page {n}',
     storyCount: plural('{n} story', '{n} stories'),
     pageCount: plural('{n} page', '{n} pages'),
@@ -282,7 +282,7 @@ const en = {
     sectionsTitle: 'Section by section',
     sectionsNote: 'The newest stories from every section.',
     welcomeClose: 'Close',
-    notPrintedShort: 'New stories arrive every hour. Come back a little later.',
+    notPrintedShort: 'New stories arrive every few hours. Come back a little later.',
   },
   /** The lists: All the latest, a section page, the search page. */
   list: {

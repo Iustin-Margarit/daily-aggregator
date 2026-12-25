@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link, { useLinkStatus } from 'next/link';
+import { useLinkStatus } from 'next/link';
 import { Ornament } from '@/components/site/ornament';
+import Link from '@/components/site/paper-link';
 import { pageHref, visiblePages } from '@/lib/feed';
 import { useI18n } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
@@ -46,7 +47,7 @@ export function Pagination({ page, pages, path, query }: PaginationProps) {
   return (
     <nav aria-label={t.pagination.label} className="flex items-center justify-between gap-2 sm:gap-3">
       {page > 1 ? (
-        <Link href={hrefFor(page - 1)} scroll={false} prefetch className={cn(linkClass, 'frame-ruled group/read gap-2 px-3 max-[319px]:gap-1.5 max-[319px]:px-2 sm:gap-2.5 sm:px-4')} rel="prev">
+        <Link href={hrefFor(page - 1)} scroll={false} className={cn(linkClass, 'frame-ruled group/read gap-2 px-3 max-[319px]:gap-1.5 max-[319px]:px-2 sm:gap-2.5 sm:px-4')} rel="prev nofollow">
           {/* A printer's fist pointing back (☜). */}
           <span className="-scale-x-100">
             <Ornament name="fist" className="fist-poke block w-[1.1rem] sm:w-[1.35rem] [--ornament-ink:var(--action-icon)]" />
@@ -77,6 +78,7 @@ export function Pagination({ page, pages, path, query }: PaginationProps) {
               <Link
                 href={hrefFor(p)}
                 scroll={false}
+                rel="nofollow"
                 aria-current={p === page ? 'page' : undefined}
                 aria-label={fmt(t.pagination.page, { n: p })}
                 className={cn(
@@ -94,7 +96,7 @@ export function Pagination({ page, pages, path, query }: PaginationProps) {
       </ol>
 
       {page < pages ? (
-        <Link href={hrefFor(page + 1)} scroll={false} prefetch className={cn(linkClass, 'group/read gap-2 border border-primary bg-primary px-3 max-[319px]:gap-1.5 max-[319px]:px-2 text-primary-foreground shadow-[inset_0_0_0_2px_hsl(var(--primary)),inset_0_0_0_3px_hsl(var(--primary-foreground)/0.4)] hover:bg-primary/90 sm:gap-2.5 sm:px-5')} rel="next">
+        <Link href={hrefFor(page + 1)} scroll={false} className={cn(linkClass, 'group/read gap-2 border border-primary bg-primary px-3 max-[319px]:gap-1.5 max-[319px]:px-2 text-primary-foreground shadow-[inset_0_0_0_2px_hsl(var(--primary)),inset_0_0_0_3px_hsl(var(--primary-foreground)/0.4)] hover:bg-primary/90 sm:gap-2.5 sm:px-5')} rel="next nofollow">
           <span className="hidden lg:inline">{next}</span>
           <span className="max-[319px]:sr-only lg:hidden">{nextShort}</span>
           {/* A printer's fist pointing on (☞). */}

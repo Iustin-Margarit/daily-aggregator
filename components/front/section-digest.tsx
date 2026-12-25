@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/site/paper-link';
 import { ArticleCard } from '@/components/articles/article-card';
 import { HeadlineList } from '@/components/front/headline-list';
 import { Engraving } from '@/components/site/engraving';

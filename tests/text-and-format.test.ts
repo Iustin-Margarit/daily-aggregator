@@ -3,7 +3,7 @@ import { toClipping } from '../lib/guest-clippings';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isLightColor, shade } from '../lib/colors';
-import { FEED_PAGE_SIZE, FIRST_PAGE_SIZE, feedRpcArgs, gridGaps, listMoment, pageCount, pageFromSearchParams, pageHref, paperSlugsFromParams, queryAsOf, queryWithout, searchFromParams, sectionFromSlug, visiblePages } from '../lib/feed';
+import { FEED_PAGE_SIZE, FIRST_PAGE_SIZE, feedRpcArgs, gridGaps, pageCount, pageFromSearchParams, pageHref, paperSlugsFromParams, queryWithout, searchFromParams, sectionFromSlug, visiblePages } from '../lib/feed';
 import { aboutTheSame, buildFrontPage, DIGEST_LINES, oncePerNews, sameNews, type FrontRow } from '../lib/front-page';
 import { isPaperPath, loginPath, paperPath, paperSlug, searchPath, sectionPath, sectionSlug, storyPath } from '../lib/routes';
 import { recallStory, rememberStory } from '../lib/story-cache';
@@ -91,36 +91,29 @@ describe('a piece of news is printed once', () => {
 });
 
 describe('lists of stories', () => {
-  const asOf = '2026-11-12T12:00:00.000Z';
   const categories = [
     { id: 'c1', name: 'Technology', sort_order: 1 },
     { id: 'c2', name: 'Science', sort_order: 2 },
     { id: 'c3', name: 'Sports', sort_order: 3 },
   ];
 
-  it('turns the pages of a list as it stood when it was opened', () => {
-    const now = 1_800_000_000;
-    assert.equal(listMoment({ 'as-of': String(now - 60) }, 2, now), now - 60);
-    assert.equal(listMoment({ 'as-of': String(now - 60) }, 1, now), now, 'page 1 is always the newest');
-    assert.equal(listMoment({ 'as-of': String(now + 60) }, 2, now), now, 'not a moment still to come');
-    assert.equal(listMoment({ 'as-of': String(now - 7 * 3600) }, 2, now), now, 'not an old link');
-    assert.equal(listMoment({ 'as-of': 'x' }, 2, now), now);
-    assert.equal(pageHref('/latest', queryAsOf({}, now), 2), `/latest?as-of=${now}&page=2`);
-    assert.equal(pageHref('/latest', queryAsOf({}, now), 1), '/latest');
+  it('gives each page of a list one address, always the same', () => {
+    assert.equal(pageHref('/latest', {}, 1), '/latest');
+    assert.equal(pageHref('/latest', {}, 2), '/latest?page=2');
   });
 
   it('pages a list: 16 on the first page with a lead, then 15; a search 15 from the start', () => {
     const list = { categoryIds: ['c1'], search: '' };
-    assert.equal(feedRpcArgs(list, 1, asOf).p_limit, FIRST_PAGE_SIZE);
-    assert.equal(feedRpcArgs(list, 2, asOf).p_offset, FIRST_PAGE_SIZE);
-    assert.equal(feedRpcArgs(list, 3, asOf).p_offset, FIRST_PAGE_SIZE + FEED_PAGE_SIZE);
-    assert.equal(feedRpcArgs(list, 3, asOf).p_limit, FEED_PAGE_SIZE);
-    assert.deepEqual(feedRpcArgs(list, 1, asOf).p_category_ids, ['c1']);
+    assert.equal(feedRpcArgs(list, 1).p_limit, FIRST_PAGE_SIZE);
+    assert.equal(feedRpcArgs(list, 2).p_offset, FIRST_PAGE_SIZE);
+    assert.equal(feedRpcArgs(list, 3).p_offset, FIRST_PAGE_SIZE + FEED_PAGE_SIZE);
+    assert.equal(feedRpcArgs(list, 3).p_limit, FEED_PAGE_SIZE);
+    assert.deepEqual(feedRpcArgs(list, 1).p_category_ids, ['c1']);
     const search = { categoryIds: [], search: 'storm' };
-    assert.equal(feedRpcArgs(search, 1, asOf).p_limit, FEED_PAGE_SIZE);
-    assert.equal(feedRpcArgs(search, 3, asOf).p_offset, 2 * FEED_PAGE_SIZE);
-    assert.equal(feedRpcArgs(search, 1, asOf).p_category_ids, undefined);
-    assert.equal(feedRpcArgs(search, 1, asOf).p_search, 'storm');
+    assert.equal(feedRpcArgs(search, 1).p_limit, FEED_PAGE_SIZE);
+    assert.equal(feedRpcArgs(search, 3).p_offset, 2 * FEED_PAGE_SIZE);
+    assert.equal(feedRpcArgs(search, 1).p_category_ids, undefined);
+    assert.equal(feedRpcArgs(search, 1).p_search, 'storm');
     assert.equal(pageCount(0, true), 1);
     assert.equal(pageCount(FIRST_PAGE_SIZE, true), 1);
     assert.equal(pageCount(FIRST_PAGE_SIZE + 1, true), 2);
@@ -304,9 +297,8 @@ describe('guest mode', () => {
     assert.equal(noGuestMutes(mutes), false);
     assert.equal(noGuestMutes({ sourceIds: [], words: [], hiddenIds: [] }), true);
     // Sent to the feed only when there are some.
-    const asOf = '2026-11-17T08:00:00.000Z';
-    assert.deepEqual(feedRpcArgs({ categoryIds: [], search: '' }, 1, asOf, mutes).p_hidden_ids, [a]);
-    assert.equal(feedRpcArgs({ categoryIds: [], search: '' }, 1, asOf, { sourceIds: [], words: [], hiddenIds: [] }).p_hidden_ids, undefined);
+    assert.deepEqual(feedRpcArgs({ categoryIds: [], search: '' }, 1, mutes).p_hidden_ids, [a]);
+    assert.equal(feedRpcArgs({ categoryIds: [], search: '' }, 1, { sourceIds: [], words: [], hiddenIds: [] }).p_hidden_ids, undefined);
   });
 
   it('reads the newspapers a list is filtered to from its address', () => {
